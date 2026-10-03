@@ -1,0 +1,10 @@
+{
+  "description": "Manage the Interclasse das Engenharias sports championship with features for team leaders and committee members, including member registration and match statistics.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
