@@ -1,0 +1,7 @@
+NAME=Interclasse Engenharias
+TYPE=site
+MAIN=servidor.py
+RAM=512
+VERSION=latest
+AUTORESTART=true
+ID=<subdominio>
