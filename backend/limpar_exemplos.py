@@ -14,7 +14,7 @@ db = _clientes[app.config["MONGODB_URI"]][app.config["MONGODB_DB"]]
 
 filtros = {
     "usuarios": {"perfil": {"$ne": "admin"}},
-    "equipes": {}, "membros": {}, "partidas": {}, "partidas_excluidas": {}, "fotos": {}, "destaques": {}, "codigos_redefinicao": {},
+    "equipes": {}, "membros": {}, "partidas": {}, "partidas_excluidas": {}, "fotos": {}, "destaques": {}, "codigos_redefinicao": {}, "passkeys": {}, "desafios": {},
 }
 print(f"Banco: {app.config['MONGODB_DB']}")
 print("Antes:", {c: db[c].count_documents({}) for c in filtros})

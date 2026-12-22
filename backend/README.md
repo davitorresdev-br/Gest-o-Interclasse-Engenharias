@@ -32,7 +32,7 @@ uv run seed.py demo            # carrega a demonstração (senha 123456) — rec
 uv run seed.py institucional   # cria comite@ e admin@ pedindo senhas fortes (use no banco oficial)
 ```
 
-Coleções: `usuarios`, `equipes`, `membros`, `partidas`, `partidas_excluidas` (lixeira do "Desfazer", apagada sozinha em 24 h), `destaques`, `fotos`, `codigos_redefinicao`.
+Coleções: `usuarios`, `equipes`, `membros`, `partidas`, `partidas_excluidas` (lixeira do "Desfazer", apagada sozinha em 24 h), `destaques`, `fotos`, `codigos_redefinicao`, `passkeys` (só a chave pública), `desafios` (uso único, apagados em 5 min).
 
 ## Rotas
 
@@ -42,6 +42,8 @@ Coleções: `usuarios`, `equipes`, `membros`, `partidas`, `partidas_excluidas` (
 | `POST /api/auth/cadastro` (só líder/membro) | público |
 | `PATCH /api/usuarios/me` (só o nome) | logado |
 | `POST /api/auth/redefinir-senha/solicitar` · `/confirmar` | público |
+| `POST /api/auth/passkey/opcoes` · `/entrar` | público |
+| `GET/POST /api/usuarios/me/passkeys` · `POST /opcoes` (pede a senha) · `DELETE /:id` | logado |
 | `GET /api/equipes` · `GET /api/partidas` · `GET /api/estatisticas` | público |
 | `POST /api/equipes` | líder |
 | `GET /api/membros?equipeId=` · `GET /api/membros/conflito` · `POST /api/equipes/:id/membros` · `PATCH /api/membros/:id` · `PUT /api/membros/:id/foto` | líder da equipe ou Comitê |
@@ -65,7 +67,7 @@ Coleções: `usuarios`, `equipes`, `membros`, `partidas`, `partidas_excluidas` (
 
 ## Segurança
 
-Senhas com hash (scrypt), sessão em cookie `HttpOnly` + `SameSite=Lax`, requisições de escrita só em JSON (proteção CSRF), limite de tentativas de login, código de redefinição com validade de 15 min e 5 tentativas, troca de senha derruba sessões antigas, fotos reprocessadas (redimensionadas e sem EXIF/GPS).
+Senhas com hash (scrypt), sessão em cookie `HttpOnly` + `SameSite=Lax`, requisições de escrita só em JSON (proteção CSRF), limite de tentativas de login, código de redefinição com validade de 15 min e 5 tentativas, troca de senha derruba sessões antigas e remove passkeys, passkeys presas ao endereço do site (`SITE_URL`) e com digital, rosto ou PIN obrigatório, fotos reprocessadas (redimensionadas e sem EXIF/GPS).
 
 ## Testes
 

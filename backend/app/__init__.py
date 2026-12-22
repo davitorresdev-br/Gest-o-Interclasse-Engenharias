@@ -23,6 +23,8 @@ def create_app(config: dict | None = None) -> Flask:
         SECRET_KEY=os.environ.get("SECRET_KEY"),
         # Em desenvolvimento o código de redefinição de senha aparece na tela
         EXIBIR_CODIGO_REDEFINICAO=os.environ.get("EXIBIR_CODIGO_REDEFINICAO", "0" if producao else "1") == "1",
+        # Endereço público do site. A passkey fica presa a ele; em produção, sem isso, a entrada sem senha fica desligada
+        SITE_URL=os.environ.get("SITE_URL") or (None if producao else "http://localhost:8443"),
         # Ainda não há serviço de e-mail: a tela orienta a procurar o Comitê em vez de prometer uma mensagem
         ENVIO_EMAIL_DISPONIVEL=False,
         SESSION_COOKIE_NAME="interclasse_sessao",
@@ -43,9 +45,9 @@ def create_app(config: dict | None = None) -> Flask:
     erros.registrar(app)
     proteger_csrf(app)
 
-    from .rotas import admin, contas, equipes, partidas
+    from .rotas import admin, contas, equipes, partidas, passkeys
 
-    for bp in (contas.bp, equipes.bp, partidas.bp, admin.bp):
+    for bp in (contas.bp, passkeys.bp, equipes.bp, partidas.bp, admin.bp):
         app.register_blueprint(bp, url_prefix="/api")
 
     from . import ao_vivo

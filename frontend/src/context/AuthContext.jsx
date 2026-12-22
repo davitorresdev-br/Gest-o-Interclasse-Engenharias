@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import * as api from '../services/api'
+import { usarPasskey } from '../lib/passkey'
 
 /**
  * A sessão fica num cookie HttpOnly emitido pelo backend. O usuário guardado aqui
@@ -50,6 +51,12 @@ export function AuthProvider({ children }) {
     return u
   }
 
+  async function entrarSemSenha() {
+    const u = await api.entrarComPasskey(await usarPasskey(await api.opcoesEntrarPasskey()))
+    setUsuario(u)
+    return u
+  }
+
   async function alterarNome(nome) {
     const u = await api.atualizarNome(usuario, nome)
     setUsuario(u)
@@ -61,7 +68,7 @@ export function AuthProvider({ children }) {
     setUsuario(null)
   }
 
-  return <AuthContext.Provider value={{ usuario, carregando, entrar, sair, alterarNome }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ usuario, carregando, entrar, entrarSemSenha, sair, alterarNome }}>{children}</AuthContext.Provider>
 }
 
 export function useAuth() {

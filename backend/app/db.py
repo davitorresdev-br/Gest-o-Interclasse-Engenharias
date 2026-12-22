@@ -59,4 +59,6 @@ def preparar_indices(db) -> None:
     db.membros.create_index([("equipeId", ASCENDING)], name="por_equipe")
     db.partidas.create_index([("modalidade", ASCENDING), ("rodada", ASCENDING)], name="por_modalidade_rodada")
     db.partidas_excluidas.create_index([("excluidaEm", ASCENDING)], expireAfterSeconds=24 * 3600, name="expira")
+    db.passkeys.create_index([("uid", ASCENDING)], name="por_usuario")
+    db.desafios.create_index([("expiraEm", ASCENDING)], expireAfterSeconds=0, name="expira")
     db.codigos_redefinicao.create_index([("expiraEm", ASCENDING)], expireAfterSeconds=0, name="expira")

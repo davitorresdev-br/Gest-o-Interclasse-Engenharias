@@ -168,4 +168,8 @@ def redefinir_senha():
     db.codigos_redefinicao.delete_one({"_id": email})
     # Trocar a senha encerra as sessões abertas em outros navegadores
     db.usuarios.update_one({"email": email}, {"$set": {"senhaHash": generate_password_hash(nova)}, "$inc": {"versaoSessao": 1}})
+    # E remove as passkeys: se a conta foi invadida, nenhum acesso antigo continua valendo
+    u = db.usuarios.find_one({"email": email}, {"_id": 1})
+    if u:
+        db.passkeys.delete_many({"uid": u["_id"]})
     return jsonify(ok=True)

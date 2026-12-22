@@ -13,7 +13,7 @@ from seed import carregar_demo  # noqa: E402
 
 @pytest.fixture
 def app():
-    app = create_app({"MONGODB_URI": "mongomock://", "MONGODB_DB": "teste", "SECRET_KEY": "chave-de-teste", "TESTING": True})
+    app = create_app({"MONGODB_URI": "mongomock://", "MONGODB_DB": "teste", "SECRET_KEY": "chave-de-teste", "SITE_URL": "http://localhost:8443", "TESTING": True})
     carregar_demo(dbmod._clientes["mongomock://"]["teste"])
     limitador_login._falhas.clear()
     return app

@@ -25,6 +25,7 @@ pymongo>=4.10,<5
 python-dotenv>=1.0
 pillow>=11
 gevent>=25.0
+webauthn>=3,<4
 """
 OBRIGATORIAS = ("MONGODB_URI", "MONGODB_DB", "SECRET_KEY")
 
@@ -80,7 +81,10 @@ def empacotar(sem_build: bool = False) -> Path:
     for nome in ("servidor.py", "seed.py", "dados_demo.json"):
         shutil.copy2(BACKEND / nome, SAIDA / nome)
     shutil.copy2(cfg_arq, SAIDA / "discloud.config")
-    shutil.copy2(env_prod, SAIDA / ".env")
+    texto_env = env_prod.read_text(encoding="utf-8-sig")
+    if not env.get("SITE_URL"):  # a passkey fica presa ao endereço público do site
+        texto_env = f"{texto_env.rstrip()}\nSITE_URL=https://{cfg['ID']}.discloud.dev\n"
+    (SAIDA / ".env").write_text(texto_env, encoding="utf-8")
     (SAIDA / "requirements.txt").write_text(REQUISITOS, encoding="utf-8")
 
     if ZIP.exists():

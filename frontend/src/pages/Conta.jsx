@@ -14,6 +14,7 @@ import { useAuth } from '../context/AuthContext'
 import { useAvisos } from '../context/AvisosContext'
 import { areaDoCaminho } from '../lib/rotas'
 import useDados from '../hooks/useDados'
+import { criarPasskey, nomeDoAparelho, suportaPasskey } from '../lib/passkey'
 import * as api from '../services/api'
 
 const ROTULO = { [PERFIS.LIDER]: 'Líder de equipe', [PERFIS.MEMBRO]: 'Membro de equipe', [PERFIS.COMITE]: 'Comitê das Engenharias', [PERFIS.ADMIN]: 'Administração' }
@@ -51,6 +52,76 @@ function MinhasEquipes({ usuario }) {
           ))}
         </ul>
       )}
+    </section>
+  )
+}
+
+const dia = (iso) => new Date(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
+
+function AtivarSemSenha({ onAtivada }) {
+  const [senha, setSenha] = useState('')
+  const [erro, setErro] = useState('')
+  const [enviando, setEnviando] = useState(false)
+  async function ativar(e) {
+    e.preventDefault()
+    if (!senha) return setErro('Informe sua senha.')
+    setErro('')
+    setEnviando(true)
+    try {
+      onAtivada(await api.ativarPasskey(await criarPasskey(await api.opcoesAtivarPasskey(senha)), nomeDoAparelho()))
+    } catch (err) {
+      setErro(err.message)
+      setEnviando(false)
+    }
+  }
+  return (
+    <form onSubmit={ativar} noValidate className="grid gap-4">
+      <p className="text-[15px] text-texto-2">Confirme sua senha. Depois o aparelho pede a digital, o rosto ou o PIN, e das próximas vezes basta isso para entrar.</p>
+      <Aviso tom="ouro">Não ative em computador compartilhado: quem souber o PIN dele entra na sua conta.</Aviso>
+      <CampoTexto rotulo="Sua senha" type="password" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
+      {erro && <Aviso tom="erro">{erro}</Aviso>}
+      <Botao type="submit" carregando={enviando}>{enviando ? 'Ativando…' : 'Continuar'}</Botao>
+    </form>
+  )
+}
+
+function EntrarSemSenha({ usuario }) {
+  const { avisar, confirmar } = useAvisos()
+  const { dados, erro, carregando, recarregar, setDados } = useDados(() => api.listarPasskeys(), [usuario.id])
+  const [ativando, setAtivando] = useState(false)
+
+  async function remover(p) {
+    if (!await confirmar({ titulo: `Remover ${p.nome}?`, texto: 'Esse aparelho volta a pedir a senha para entrar.', acao: 'Remover' })) return
+    try {
+      await api.removerPasskey(p.id)
+      setDados((l) => l.filter((x) => x.id !== p.id))
+      avisar('Aparelho removido')
+    } catch (err) {
+      avisar(err.message)
+    }
+  }
+  return (
+    <section className="mb-6">
+      <h2 className="secao">Entrar sem senha</h2>
+      {carregando && <Carregando linhas={1} altura={64} />}
+      {erro && !dados && <Falha mensagem={erro} onTentar={recarregar} />}
+      {dados && (
+        <div className="lista">
+          {dados.map((p) => (
+            <div key={p.id} className="linha">
+              <Icone nome="digital" className="text-destaque" />
+              <span className="min-w-0"><span className="block font-medium leading-tight">{p.nome}</span><span className="block text-[13px] text-texto-2">{p.usadoEm ? `Usado em ${dia(p.usadoEm)}` : `Ativado em ${dia(p.criadoEm)}`}</span></span>
+              <button type="button" aria-label={`Remover ${p.nome}`} onClick={() => remover(p)} className="-my-2 ml-auto min-h-11 shrink-0 text-erro">Remover</button>
+            </div>
+          ))}
+          {suportaPasskey() && <button type="button" className="linha text-destaque" onClick={() => setAtivando(true)}><Icone nome="mais" />Ativar neste aparelho</button>}
+          {!dados.length && !suportaPasskey() && <p className="linha text-[15px] text-texto-2">Este navegador não permite entrar sem senha.</p>}
+        </div>
+      )}
+      <p className="mx-4 mt-2 text-[13px] text-texto-2">Use a digital, o rosto ou o PIN do aparelho. Sua senha continua valendo.</p>
+      <Painel aberto={ativando} onFechar={() => setAtivando(false)} titulo="Entrar sem senha" sub={nomeDoAparelho()}>
+        <AtivarSemSenha onAtivada={(nova) => { setDados((l) => [...l, nova]); setAtivando(false); avisar('Entrada sem senha ativada') }} />
+      </Painel>
     </section>
   )
 }
@@ -127,6 +198,8 @@ export default function Conta() {
 
       <dl className="lista">{dados.map(([r, v]) => <div key={r} className="linha"><dt className="shrink-0">{r}</dt><dd className="ml-auto min-w-0 break-words text-right text-texto-2">{v}</dd></div>)}</dl>
       <p className="mx-4 mb-6 mt-2 text-[13px] text-texto-2">Só o nome pode ser alterado aqui. Para corrigir outro dado, procure o Comitê.</p>
+
+      <EntrarSemSenha usuario={usuario} />
 
       <Botao variante="cinza" className="w-full !text-erro" onClick={() => { sair(); navigate('/jogos') }}>Sair</Botao>
       <Painel aberto={editando} onFechar={() => setEditando(false)} titulo="Editar nome"><EditarNome onSalvo={() => { setEditando(false); avisar('Nome atualizado') }} /></Painel>

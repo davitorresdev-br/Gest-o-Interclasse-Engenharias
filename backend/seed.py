@@ -35,7 +35,7 @@ def _db():
 def carregar_demo(db) -> dict:
     dados = json.loads((AQUI / "dados_demo.json").read_text(encoding="utf-8"))
     base = datetime.now(timezone.utc).replace(tzinfo=None)
-    for col in ("usuarios", "equipes", "membros", "partidas", "partidas_excluidas", "destaques", "fotos", "codigos_redefinicao"):
+    for col in ("usuarios", "equipes", "membros", "partidas", "partidas_excluidas", "destaques", "fotos", "codigos_redefinicao", "passkeys", "desafios"):
         db[col].delete_many({})
     preparar_indices(db)
 

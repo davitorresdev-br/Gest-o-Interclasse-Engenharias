@@ -19,7 +19,7 @@ export async function request(caminho, opcoes = {}) {
   }
   const corpo = await resposta.json().catch(() => ({}))
   if (!resposta.ok) {
-    if (resposta.status === 401 && caminho !== '/auth/login') window.dispatchEvent(new Event('interclasse:sessao-expirada'))
+    if (resposta.status === 401 && !['/auth/login', '/auth/passkey/entrar'].includes(caminho)) window.dispatchEvent(new Event('interclasse:sessao-expirada'))
     throw Object.assign(new Error(corpo.mensagem || (resposta.status >= 500 ? 'O servidor não respondeu. Tente de novo em instantes.' : 'Não foi possível concluir. Tente de novo.')), { codigo: resposta.status })
   }
   return corpo
@@ -36,6 +36,14 @@ export const criarConta = (dados) => enviar('POST', '/auth/cadastro', dados)
 export const atualizarNome = (_usuario, nome) => enviar('PATCH', '/usuarios/me', { nome })
 export const solicitarRedefinicao = (email) => enviar('POST', '/auth/redefinir-senha/solicitar', { email })
 export const redefinirSenha = (email, codigo, novaSenha) => enviar('POST', '/auth/redefinir-senha/confirmar', { email, codigo, novaSenha })
+
+// Entrar sem senha (passkey): cada ação tem dois passos, pedir o desafio e devolver a resposta do aparelho
+export const opcoesEntrarPasskey = () => enviar('POST', '/auth/passkey/opcoes')
+export const entrarComPasskey = (credencial) => enviar('POST', '/auth/passkey/entrar', { credencial })
+export const listarPasskeys = () => request('/usuarios/me/passkeys')
+export const opcoesAtivarPasskey = (senha) => enviar('POST', '/usuarios/me/passkeys/opcoes', { senha })
+export const ativarPasskey = (credencial, nome) => enviar('POST', '/usuarios/me/passkeys', { credencial, nome })
+export const removerPasskey = (id) => request(`/usuarios/me/passkeys/${encodeURIComponent(id)}`, { method: 'DELETE' })
 
 // ------------------------------------------------------------------ equipes e membros
 

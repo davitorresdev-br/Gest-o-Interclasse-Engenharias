@@ -4,18 +4,20 @@ import AuthShell from '../components/AuthShell'
 import CampoTexto from '../components/CampoTexto'
 import Botao from '../components/Botao'
 import Aviso from '../components/Aviso'
+import Icone from '../components/Icone'
 import { useAuth } from '../context/AuthContext'
+import { suportaPasskey } from '../lib/passkey'
 import { podeAbrir, rotaInicial } from '../lib/rotas'
 
 export default function Login() {
-  const { entrar } = useAuth()
+  const { entrar, entrarSemSenha } = useAuth()
   const navigate = useNavigate()
   const { state } = useLocation()
   const [email, setEmail] = useState(state?.email ?? '')
   const [senha, setSenha] = useState('')
   const [erros, setErros] = useState({})
   const [erroGeral, setErroGeral] = useState('')
-  const [enviando, setEnviando] = useState(false)
+  const [enviando, setEnviando] = useState('') // 'senha' ou 'passkey'
 
   async function enviar(e) {
     e.preventDefault()
@@ -25,13 +27,18 @@ export default function Login() {
     setErros(novos)
     setErroGeral('')
     if (Object.keys(novos).length) return
-    setEnviando(true)
+    await concluir('senha', () => entrar(email, senha))
+  }
+
+  async function concluir(modo, acao) {
+    setErroGeral('')
+    setEnviando(modo)
     try {
-      const u = await entrar(email, senha)
+      const u = await acao()
       navigate(state?.de && podeAbrir(u, state.de.split('?')[0]) ? state.de : rotaInicial(u), { replace: true })
     } catch (err) {
       setErroGeral(err.message)
-      setEnviando(false)
+      setEnviando('')
     }
   }
 
@@ -47,7 +54,13 @@ export default function Login() {
         <CampoTexto rotulo="E-mail" type="email" autoComplete="email" autoCapitalize="none" placeholder="nome@senac.edu.br" value={email} onChange={(e) => setEmail(e.target.value)} erro={erros.email} />
         <CampoTexto rotulo="Senha" type="password" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} erro={erros.senha} />
         {erroGeral && <Aviso tom="erro">{erroGeral}</Aviso>}
-        <Botao type="submit" carregando={enviando} className="mt-1 w-full">{enviando ? 'Entrando…' : 'Entrar'}</Botao>
+        <Botao type="submit" carregando={enviando === 'senha'} disabled={!!enviando} className="mt-1 w-full">{enviando === 'senha' ? 'Entrando…' : 'Entrar'}</Botao>
+        {suportaPasskey() && (
+          <div>
+            <Botao variante="secundario" carregando={enviando === 'passkey'} disabled={!!enviando} onClick={() => { setErros({}); concluir('passkey', entrarSemSenha) }} className="w-full"><Icone nome="digital" />Entrar sem senha</Botao>
+            <p className="mt-1.5 text-center text-[13px] text-texto-2">Com a digital, o rosto ou o PIN do aparelho</p>
+          </div>
+        )}
         <Link to="/redefinir-senha" state={{ email }} className="inline-flex min-h-11 items-center justify-center text-destaque">Esqueci minha senha</Link>
       </form>
     </AuthShell>

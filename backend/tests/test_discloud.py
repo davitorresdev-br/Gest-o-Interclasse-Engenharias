@@ -57,7 +57,9 @@ def test_empacotar_gera_zip(tmp_path, monkeypatch):
     z = empacotar.empacotar(sem_build=True)
     nomes = set(zipfile.ZipFile(z).namelist())
     assert {"servidor.py", "discloud.config", ".env", "requirements.txt", "site/index.html", "app/__init__.py"} <= nomes
-    assert "gevent" in zipfile.ZipFile(z).read("requirements.txt").decode()
+    requisitos = zipfile.ZipFile(z).read("requirements.txt").decode()
+    assert "gevent" in requisitos and "webauthn" in requisitos
+    assert "SITE_URL=https://interclasse.discloud.dev" in zipfile.ZipFile(z).read(".env").decode()  # passkey presa a este endereço
 
 
 # ------------------------------------------------------------------ MCP da Discloud (API simulada)

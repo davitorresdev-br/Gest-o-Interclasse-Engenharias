@@ -54,7 +54,7 @@ export default function RedefinirSenha() {
     setEnviando(true)
     try {
       await api.redefinirSenha(email, codigo, senha)
-      navigate('/login', { replace: true, state: { email, mensagem: 'Senha redefinida. Entre com a nova senha.' } })
+      navigate('/login', { replace: true, state: { email, mensagem: 'Senha redefinida. Entre com a nova senha. Se você usava a entrada sem senha, ative de novo em Conta.' } })
     } catch (err) {
       setErroGeral(err.message)
       setEnviando(false)
