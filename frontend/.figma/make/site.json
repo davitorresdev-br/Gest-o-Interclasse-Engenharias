@@ -1,5 +1,13 @@
 {
-  "description": "Manage the Interclasse das Engenharias sports championship with features for team leaders and committee members, including member registration and match statistics.",
+  "title": "Interclasse das Engenharias",
+  "language": "pt-BR",
+  "description": "Campeonato Interclasse das Engenharias: equipes, partidas, classificação e estatísticas.",
+  "icons": {
+    "icon": "/favicon.png"
+  },
+  "customScripts": {
+    "headEnd": "<link rel=\"icon\" href=\"/favicon.ico\" sizes=\"any\" />\n    <link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\" />\n    <meta name=\"theme-color\" content=\"#f2f2f7\" />"
+  },
   "robots": {
     "index": false
   },

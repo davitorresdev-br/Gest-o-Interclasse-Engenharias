@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Protótipo iOS · Interclasse das Engenharias</title>
+<!-- PROTÓTIPO DESCARTÁVEL: dados de demonstração, nada é salvo e nada daqui é usado pelo site. -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root {
+  color-scheme: light;
+  --bg: #f2f2f7; --cell: #fff; --label: #0c2453; --label-2: #5a6375; --sep: rgba(60,60,67,.2);
+  --fill: rgba(118,118,128,.12); --accent: #10449e; --tint: #e1e8f5; --red: #c4302b; --gold: #cca12b; --navy: #0c2453;
+  --glass: rgba(255,255,255,.74);
+  --font: -apple-system, "SF Pro Text", Inter, "Segoe UI", Roboto, sans-serif;
+  --ease: cubic-bezier(.32,.72,0,1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font: 400 17px/1.3 var(--font); color: var(--label); background: #d9dee8; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid #2a6fe1; outline-offset: 2px; border-radius: 8px; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; list-style: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Moldura de apresentação (não faz parte do site) */
+.palco { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 28px; padding: 14px 16px; }
+.palco div { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; color: #3d475c; }
+.aparelho { container-type: inline-size; position: relative; overflow: hidden; margin: 0 auto 28px; background: var(--bg); }
+.aparelho.cel { width: 390px; height: 800px; border-radius: 48px; box-shadow: 0 0 0 9px #10131c, 0 24px 60px rgba(12,36,83,.28); }
+.aparelho.pc { width: min(1180px, calc(100vw - 32px)); height: 760px; border-radius: 14px; box-shadow: 0 24px 60px rgba(12,36,83,.24); }
+@media (max-width: 520px) {
+  .palco { padding: 8px; } .palco .so-pc { display: none; }
+  .aparelho.cel, .aparelho.pc { width: 100%; height: calc(100dvh - 60px); border-radius: 0; box-shadow: none; margin: 0; }
+}
+
+/* Estrutura */
+.rolagem { position: absolute; inset: 0; overflow-y: auto; padding: 0 16px 120px; scrollbar-width: thin; }
+.barra { position: sticky; top: 0; z-index: 5; margin: 0 -16px; padding: 14px 16px 8px; min-height: 60px; display: flex; align-items: center; justify-content: space-between; }
+.barra::before { content: ""; position: absolute; inset: 0; background: var(--glass); backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5); border-bottom: .5px solid var(--sep); opacity: 0; transition: opacity .2s; }
+.rolou .barra::before { opacity: 1; }
+.barra > * { position: relative; }
+.barra .mini { position: absolute; left: 0; right: 0; text-align: center; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.rolou .barra .mini { opacity: 1; }
+.marca { height: 30px; width: 24px; fill: var(--navy); }
+.bt-redondo { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--cell); color: var(--accent); box-shadow: 0 1px 4px rgba(12,36,83,.12); }
+.titulo { font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -.022em; }
+.estado { display: flex; align-items: center; gap: 6px; margin: 2px 0 16px; font-size: 15px; color: var(--label-2); }
+
+.seg { position: relative; display: flex; padding: 2px; border-radius: 10px; background: var(--fill); }
+.seg button { position: relative; flex: 1; min-height: 34px; padding: 0 14px; border-radius: 8px; font-size: 15px; font-weight: 500; white-space: nowrap; }
+.seg button::before { content: ""; position: absolute; inset: -5px 0; }
+.seg button[aria-pressed=true] { font-weight: 600; }
+.pilula { position: absolute; left: 0; top: 0; pointer-events: none; }
+.seg .pilula { border-radius: 8px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+.abas .pilula { border-radius: 28px; background: rgba(16,68,158,.1); }
+.palco .seg { background: rgba(255,255,255,.45); }
+#gol { min-height: 38px; padding: 0 14px; border-radius: 10px; background: var(--navy); color: #fff; font-size: 14px; font-weight: 600; } #gol[hidden] { display: none; }
+
+/* Abas: embaixo no celular, na lateral no computador */
+.abas { position: absolute; z-index: 10; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; padding: 4px; border-radius: 32px; background: var(--glass); backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5); border: .5px solid rgba(255,255,255,.8); box-shadow: 0 6px 24px rgba(12,36,83,.16); }
+.abas .topo-lateral { display: none; }
+.aba { position: relative; flex: 1; min-width: 0; min-height: 52px; border-radius: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 500; color: #3d475c; }
+.aba[aria-current=page] { color: var(--accent); font-weight: 600; }
+.ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Cartão ao vivo: o único elemento de destaque da tela */
+.vivo { position: relative; overflow: hidden; margin: 20px 0 28px; padding: 16px 16px 20px; border-radius: 24px; background: var(--navy); color: #fff; }
+.vivo .fundo { position: absolute; right: -34px; top: -26px; height: 260px; fill: #fff; opacity: .05; }
+.vivo > *:not(.fundo) { position: relative; }
+.vivo-topo { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500; color: #b9c4da; }
+.pil { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: var(--red); color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.pil::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: pulsa 1.6s infinite; }
+@keyframes pulsa { 50% { opacity: .35; } }
+.vivo-placar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; margin-top: 16px; }
+.vivo-time { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 15px; font-weight: 600; }
+.vivo-time small { font-size: 13px; font-weight: 400; color: #b9c4da; }
+.vivo-time .escudo { margin-bottom: 8px; }
+.vivo-num { font-size: 58px; line-height: 1; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 10px; }
+.vivo-num i { width: 12px; height: 3px; border-radius: 2px; background: var(--gold); }
+
+/* Gol: o número antigo sai, o novo entra, e o cartão brilha uma vez */
+.rolo { display: inline-grid; overflow: hidden; }
+.rolo > * { grid-area: 1 / 1; text-align: center; animation: sai .55s .35s var(--ease) both; }
+.rolo > .entra { animation-name: entra; }
+.rolo.desce > .sai { animation-name: sai-baixo; } .rolo.desce > .entra { animation-name: entra-topo; }
+@keyframes sai { to { transform: translateY(-105%); } }
+@keyframes entra { from { transform: translateY(105%); } }
+@keyframes sai-baixo { to { transform: translateY(105%); } }
+@keyframes entra-topo { from { transform: translateY(-105%); } }
+.vivo.gol::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: inset 0 0 0 2px var(--gold), inset 0 0 70px rgba(204,161,43,.6); animation: brilho 1.5s .45s ease-out; }
+@keyframes brilho { 18% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Escudo da turma */
+.escudo { flex: none; position: relative; display: grid; place-items: center; width: 30px; height: 34px; padding-bottom: 5px; clip-path: polygon(0 0,100% 0,100% 76%,50% 100%,0 76%); color: #fff; font-size: 14px; font-weight: 700; }
+.escudo.g { width: 54px; height: 62px; font-size: 23px; padding-bottom: 10px; }
+.escudo.comp { background: #10449e; } .escudo.prod { background: #8a5300; } .escudo.soft { background: #0b736e; }
+.vivo .escudo { background: #fff; } .vivo .escudo.comp { color: #10449e; } .vivo .escudo.prod { color: #8a5300; } .vivo .escudo.soft { color: #0b736e; }
+
+/* Listas agrupadas */
+.colunas { display: grid; gap: 0 28px; }
+.secao { font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -.015em; margin: 0 0 4px; }
+.dia { font-size: 13px; font-weight: 500; color: var(--label-2); margin: 10px 16px 6px; }
+.lista { background: var(--cell); border-radius: 22px; overflow: hidden; margin-bottom: 10px; }
+.lista:last-child { margin-bottom: 26px; }
+.jogo { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; text-align: left; }
+.jogo + .jogo::before, .linha + .linha::before { content: ""; position: absolute; top: 0; left: 58px; right: 0; height: .5px; background: var(--sep); }
+button.jogo:active { background: var(--fill); }
+.times { display: grid; gap: 8px; min-width: 0; }
+.time { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 12px; line-height: 1.15; }
+.time b { display: block; font-weight: 500; }
+.time small { font-size: 13px; color: var(--label-2); }
+.time .n { min-width: 26px; text-align: right; font-size: 22px; font-weight: 500; color: var(--label-2); font-variant-numeric: tabular-nums; }
+.time.venceu b, .time.venceu .n { font-weight: 700; color: var(--label); }
+.cel .rolagem { scrollbar-width: none; }
+.meta { min-width: 78px; white-space: nowrap; padding-left: 12px; border-left: .5px solid var(--sep); font-size: 13px; line-height: 1.35; color: var(--label-2); }
+button.jogo { grid-template-columns: 1fr auto 16px; } .chev { width: 16px; height: 16px; stroke-width: 2.4; color: var(--label-2); }
+.vazio { background: var(--cell); border-radius: 22px; padding: 28px 24px; text-align: center; color: var(--label-2); font-size: 15px; margin-bottom: 26px; }
+.vazio b { display: block; margin-bottom: 4px; color: var(--label); font-size: 17px; font-weight: 600; }
+
+/* Botões */
+.bt { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; padding: 0 20px; border-radius: 25px; font-weight: 600; transition: transform .15s, opacity .15s; }
+.bt:active { transform: scale(.98); opacity: .85; }
+.bt.cheio { background: var(--accent); color: #fff; } .bt.claro { background: var(--tint); color: var(--accent); }
+.bt.perigo { color: var(--red); }
+
+/* Painel */
+.veu { position: absolute; inset: 0; z-index: 20; background: rgba(8,20,48,.4); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+.veu.on { opacity: 1; visibility: visible; }
+.painel { position: absolute; z-index: 21; left: 0; right: 0; bottom: 0; max-height: 94%; overflow-y: auto; background: var(--bg); border-radius: 34px 34px 0 0; padding: 0 16px calc(24px + env(safe-area-inset-bottom)); transform: translateY(105%); visibility: hidden; transition: transform .38s var(--ease), visibility .38s; }
+.painel.on { transform: none; visibility: visible; }
+.puxador { height: 22px; display: grid; place-items: center; touch-action: none; cursor: grab; }
+.puxador::before { content: ""; width: 36px; height: 5px; border-radius: 3px; background: rgba(60,60,67,.3); }
+.painel-topo { display: grid; grid-template-columns: 90px 1fr 90px; align-items: center; min-height: 44px; }
+.painel-topo h2 { text-align: center; font-size: 17px; font-weight: 600; }
+.painel-topo button { justify-self: start; min-height: 44px; color: var(--accent); }
+.painel-sub { text-align: center; font-size: 13px; color: var(--label-2); margin-bottom: 14px; }
+.placares { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.pl { background: var(--cell); border-radius: 22px; padding: 14px 10px 12px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pl b { font-size: 15px; font-weight: 600; margin-top: 6px; } .pl small { font-size: 13px; color: var(--label-2); }
+.pl output { font-size: 64px; line-height: 1.12; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.passo { display: flex; background: var(--fill); border-radius: 14px; }
+.passo button { width: 58px; height: 48px; display: grid; place-items: center; color: var(--accent); }
+.passo button + button { border-left: .5px solid var(--sep); }
+.passo button:active { background: var(--fill); }
+.passo button:disabled { color: #8b92a0; cursor: default; }
+.linha { position: relative; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 6px 10px 6px 16px; }
+.linha .v { margin-left: auto; min-width: 28px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.linha .passo button { width: 46px; height: 44px; }
+.cartao { width: 15px; height: 21px; margin: 0 7px 0 8px; border-radius: 3px; background: #f2c230; } .cartao.verm { background: var(--red); }
+.painel .lista { margin-bottom: 16px; }
+.nota { font-size: 13px; color: var(--label-2); text-align: center; margin-bottom: 14px; }
+.nota.erro { color: var(--red); font-weight: 600; }
+.acoes { display: grid; gap: 10px; }
+
+/* Confirmação */
+.confirma { background: none; padding: 0 12px calc(16px + env(safe-area-inset-bottom)); z-index: 31; }
+.confirma .cx { background: var(--cell); border-radius: 28px; padding: 20px 16px 12px; text-align: center; }
+.confirma h2 { font-size: 17px; } .confirma p { margin: 6px 0 14px; font-size: 15px; color: var(--label-2); }
+.veu.cima { z-index: 30; }
+.aviso { position: absolute; z-index: 40; left: 50%; top: 14px; transform: translate(-50%,-90px); display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 6px 8px 6px 18px; border-radius: 26px; background: #1c2540; color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; visibility: hidden; transition: transform .35s var(--ease), visibility .35s; }
+.aviso.on { transform: translate(-50%,0); visibility: visible; }
+.aviso button { min-height: 44px; padding: 0 12px; font-weight: 600; color: #ffd873; } .aviso button:empty { display: none; }
+
+/* Computador (largura do recipiente, não do aparelho) */
+@container (min-width: 820px) {
+  .rolagem { left: 248px; padding: 0 36px 40px; } .barra { margin: 0 -36px; padding-inline: 36px; } .barra .marca { visibility: hidden; }
+  .abas { left: 0; top: 0; bottom: 0; right: auto; width: 248px; flex-direction: column; gap: 2px; padding: 20px 12px; border-radius: 0; box-shadow: none; border: 0; border-right: .5px solid var(--sep); }
+  .abas .topo-lateral { display: flex; align-items: center; gap: 12px; padding: 0 12px 20px; font-size: 15px; line-height: 1.2; font-weight: 700; }
+  .abas .pilula { border-radius: 12px; }
+  .aba { flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 12px; font-size: 15px; }
+  .seg.filtro { max-width: 340px; } .colunas { grid-template-columns: 1fr 1fr; align-items: start; }
+  .vivo { padding: 20px 28px 26px; } .vivo-time { font-size: 17px; } .vivo-num { font-size: 72px; }
+  .painel { left: 50%; right: auto; bottom: auto; top: 50%; width: 460px; border-radius: 30px; transform: translate(-50%,-46%); opacity: 0; transition: transform .3s var(--ease), opacity .2s, visibility .3s; }
+  .painel.on { transform: translate(-50%,-50%); opacity: 1; } .puxador { cursor: default; } .puxador::before { opacity: 0; }
+  .confirma { width: 360px; }
+}
+@media (prefers-reduced-motion: reduce) { .rolo > .sai { display: none; } *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; } }
+@media (prefers-reduced-transparency: reduce) { .abas, .barra::before { background: #fff; backdrop-filter: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="120 54 270 406"><path d="M120 85l108 62 162-93v63l-162 93-108-63zM120 210l108 62 108-62v62l-108 63-108-63zM120 335l108 62 162-93v62l-162 94-108-63z"/></symbol>
+  <symbol id="jogos" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8l3.8 2.8-1.5 4.4H9.7l-1.5-4.4zM12 3v5M20.6 9.5l-4.8 1.3M17.3 19.3l-3-4.1M6.700 19.300l3-4.100M3.400 9.500l4.800 1.300"/></symbol>
+  <symbol id="tabela" viewBox="0 0 24 24"><path d="M4 20v-6h5v6M9 20V5h6v15M15 20v-9h5v9M2.500 20h19"/></symbol>
+  <symbol id="chaves" viewBox="0 0 24 24"><path d="M3 5h6v5H3M3 19h6v-5M9 7.500h4v9H9M13 12h8"/></symbol>
+  <symbol id="regras" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9.500 11h6M9.500 15h6"/></symbol>
+  <symbol id="conta" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.300 3.800-6.500 8-6.500s7.400 2.200 8 6.500"/></symbol>
+  <symbol id="equipes" viewBox="0 0 24 24"><path d="M4 4h16v11l-8 6-8-6zM12 8v6M9 11h6"/></symbol>
+  <symbol id="destaques" viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+</svg>
+
+<div class="palco">
+  <div>Ver como <span class="seg" id="papel"><i class="pilula"></i><button aria-pressed="true" data-v="publico">Público</button><button aria-pressed="false" data-v="comite">Comitê</button></span><button id="gol">Simular gol</button></div>
+  <div class="so-pc">Tela <span class="seg" id="tela"><i class="pilula"></i><button aria-pressed="true" data-v="cel">Celular</button><button aria-pressed="false" data-v="pc">Computador</button></span></div>
+</div>
+
+<div class="aparelho cel" id="aparelho">
+  <main class="rolagem" id="rolagem"></main>
+  <nav class="abas" id="abas" aria-label="Seções"></nav>
+  <div class="veu" id="veu"></div>
+  <section class="painel" id="painel" role="dialog" aria-modal="true" aria-labelledby="painel-t"></section>
+  <div class="veu cima" id="veu2"></div>
+  <section class="painel confirma" id="confirma" role="alertdialog" aria-modal="true" aria-labelledby="conf-t"></section>
+  <div class="aviso" id="aviso" role="status"><span></span><button></button></div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s)
+const CURVA = 'cubic-bezier(.32,.72,0,1)'
+const reduzido = matchMedia('(prefers-reduced-motion: reduce)')
+const espera = (ms) => new Promise((r) => setTimeout(r, reduzido.matches ? 0 : ms))
+/* Anima e devolve uma promessa; o relógio garante o fim mesmo com a aba do navegador escondida */
+function anima(el, quadros, ms, op = {}) {
+  if (!el || reduzido.matches) return Promise.resolve()
+  const a = el.animate(quadros, { duration: ms, easing: CURVA, ...op })
+  return Promise.race([a.finished.catch(() => {}), espera(ms + 60)])
+}
+const CURSO = { comp: 'Computação', prod: 'Produção', soft: 'Software' }
+const eq = (c, s) => ({ c, s })
+let jogos = [
+  { id: 1, m: 'Futsal', r: 1, d: '2027-03-06', a: eq('soft', 5), b: eq('prod', 7), pa: 4, pb: 2, st: 'fim', am: 3, vm: 0 },
+  { id: 2, m: 'Futsal', r: 1, d: '2027-03-06', a: eq('comp', 3), b: eq('comp', 5), pa: 3, pb: 3, st: 'fim', am: 2, vm: 1 },
+  { id: 3, m: 'Futsal', r: 2, d: '2027-03-13', a: eq('soft', 5), b: eq('comp', 3), pa: 1, pb: 2, st: 'fim', am: 4, vm: 0 },
+  { id: 5, m: 'Futsal', r: 3, d: '2027-03-20', a: eq('soft', 5), b: eq('comp', 5), pa: 5, pb: 1, st: 'fim', am: 2, vm: 1 },
+  { id: 6, m: 'Futsal', r: 3, d: '2027-03-20', a: eq('comp', 3), b: eq('prod', 7), pa: 2, pb: 1, st: 'vivo', am: 1, vm: 0 },
+  { id: 7, m: 'Futsal', r: 4, d: '2027-03-27', a: eq('prod', 7), b: eq('soft', 5), pa: null, pb: null, st: 'agenda', am: 0, vm: 0 },
+  { id: 8, m: 'Vôlei', r: 1, d: '2027-03-06', a: eq('soft', 5), b: eq('prod', 2), pa: 2, pb: 1, st: 'fim', am: 0, vm: 0 },
+  { id: 10, m: 'Vôlei', r: 2, d: '2027-03-13', a: eq('soft', 5), b: eq('soft', 1), pa: 1, pb: 2, st: 'fim', am: 0, vm: 0 },
+  { id: 12, m: 'Vôlei', r: 3, d: '2027-03-20', a: eq('soft', 5), b: eq('comp', 3), pa: null, pb: null, st: 'agenda', am: 0, vm: 0 },
+]
+const ABAS = {
+  publico: [['jogos', 'Jogos', 'jogos'], ['classificacao', 'Classificação', 'tabela'], ['chaves', 'Chaves', 'chaves'], ['regras', 'Regras', 'regras'], ['conta', 'Conta', 'conta']],
+  comite: [['partidas', 'Partidas', 'jogos'], ['equipes', 'Equipes', 'equipes'], ['destaques', 'Destaques', 'destaques'], ['conta', 'Conta', 'conta']],
+}
+let papel = 'publico', aba = 'jogos', filtro = 'Todos', lista = 'lancar', edit = null, foco = null
+
+const ic = (n, c = 'ic') => `<svg class="${c}" aria-hidden="true"><use href="#${n}"/></svg>`
+const escudo = (t, g) => `<span class="escudo ${t.c} ${g ? 'g' : ''}" aria-hidden="true">${t.s}º</span>`
+const nome = (t) => `${CURSO[t.c]} ${t.s}º`
+const dia = (d) => { const t = new Date(d + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }); return t[0].toUpperCase() + t.slice(1) }
+const porDia = (l) => Object.entries(l.reduce((o, j) => ((o[j.d] ??= []).push(j), o), {}))
+const seg = (id, ops, v, cls = '') => `<div class="seg ${cls}" data-seg="${id}"><i class="pilula"></i>${ops.map(([k, n]) => `<button data-v="${k}" aria-pressed="${k === v}">${n}</button>`).join('')}</div>`
+
+function linhaJogo(j, toque) {
+  const t = (e, p, q) => `<span class="time ${j.st === 'fim' && p > q ? 'venceu' : ''}">${escudo(e)}<span><b>${CURSO[e.c]}</b><small>${e.s}º semestre</small></span><span class="n">${p ?? ''}</span></span>`
+  const miolo = `<span class="times">${t(j.a, j.pa, j.pb)}${t(j.b, j.pb, j.pa)}</span><span class="meta">${j.m}<br>${j.r}ª rodada</span>${toque ? ic('chev', 'ic chev') : ''}`
+  return toque ? `<button class="jogo" data-jogo="${j.id}">${miolo}</button>` : `<div class="jogo">${miolo}</div>`
+}
+const grupos = (l, toque) => porDia(l).map(([d, js]) => `<h3 class="dia">${dia(d)}</h3><div class="lista">${js.map((j) => linhaJogo(j, toque)).join('')}</div>`).join('')
+const vazio = (t, x) => `<div class="vazio"><b>${t}</b>${x}</div>`
+const cabeca = (t, bt = '') => `<header class="barra">${ic('logo', 'marca')}<span class="mini" aria-hidden="true">${t}</span>${bt || '<span></span>'}</header><h1 class="titulo">${t}</h1>`
+const visto = {} // último placar que o público viu, para animar só o que mudou
+const rolo = (de, para) => (de === undefined || de === para ? para : `<span class="rolo ${para < de ? 'desce' : ''}"><span class="sai" aria-hidden="true">${de}</span><span class="entra">${para}</span></span>`)
+function vivo(j) {
+  const [va, vb] = visto[j.id] ?? []
+  const gol = j.pa > va || j.pb > vb
+  visto[j.id] = [j.pa, j.pb]
+  const t = (e) => `<div class="vivo-time">${escudo(e, 1)}${CURSO[e.c]}<small>${e.s}º semestre</small></div>`
+  return `<article class="vivo ${gol ? 'gol' : ''}">${ic('logo', 'fundo')}<div class="vivo-topo"><span>${j.m} · ${j.r}ª rodada</span><span class="pil">Ao vivo</span></div><div class="vivo-placar">${t(j.a)}<div class="vivo-num" role="img" aria-label="${j.pa} a ${j.pb}">${rolo(va, j.pa)}<i></i>${rolo(vb, j.pb)}</div>${t(j.b)}</div></article>`
+}
+const recentes = (l) => l.sort((a, b) => b.d.localeCompare(a.d))
+const cedo = (l) => l.sort((a, b) => a.d.localeCompare(b.d))
+
+function telaJogos() {
+  const l = jogos.filter((j) => filtro === 'Todos' || j.m === filtro)
+  const v = l.filter((j) => j.st === 'vivo'), prox = cedo(l.filter((j) => j.st === 'agenda')), fim = recentes(l.filter((j) => j.st === 'fim'))
+  return cabeca('Jogos') + `<p class="estado">Os placares se atualizam sozinhos</p>` +
+    seg('filtro', [['Todos', 'Todos'], ['Futsal', 'Futsal'], ['Vôlei', 'Vôlei']], filtro, 'filtro') +
+    (v.length ? v.map(vivo).join('') : '<div style="height:24px"></div>') +
+    `<div class="colunas"><section><h2 class="secao">Próximos</h2>${prox.length ? grupos(prox) : vazio('Nenhum jogo marcado', 'Quando o Comitê agendar, aparece aqui.')}</section>
+     <section><h2 class="secao">Resultados</h2>${fim.length ? grupos(fim) : vazio('Nenhum resultado ainda', 'Os placares finais aparecem aqui.')}</section></div>`
+}
+function telaPartidas() {
+  const v = jogos.filter((j) => j.st === 'vivo'), ag = cedo(jogos.filter((j) => j.st === 'agenda')), fim = recentes(jogos.filter((j) => j.st === 'fim'))
+  return cabeca('Partidas', `<button class="bt-redondo" data-fora="Agendar partida" aria-label="Agendar partida">${ic('mais')}</button>`) +
+    `<p class="estado">Toque numa partida para lançar o placar</p>` + seg('lista', [['lancar', 'A lançar'], ['fim', 'Encerradas']], lista, 'filtro') + '<div style="height:22px"></div>' +
+    (lista === 'fim' ? (fim.length ? grupos(fim, 1) : vazio('Nenhuma partida encerrada', 'Encerre uma partida para vê-la aqui.')) :
+      `<div class="colunas"><section><h2 class="secao">Em andamento</h2>${v.length ? grupos(v, 1) : vazio('Nenhum jogo ao vivo', 'Comece uma das partidas agendadas.')}</section>
+       <section><h2 class="secao">Agendadas</h2>${ag.length ? grupos(ag, 1) : vazio('Nenhuma partida agendada', 'Use o botão + para agendar.')}</section></div>`)
+}
+function pintar(topo) {
+  const item = ABAS[papel].find((a) => a[0] === aba)
+  $('#rolagem').innerHTML = aba === 'jogos' ? telaJogos() : aba === 'partidas' ? telaPartidas() : cabeca(item[1]) + '<div style="height:16px"></div>' + vazio('Fora deste protótipo', 'Esta seção entra depois que o visual for aprovado.')
+  $('#abas').innerHTML = `<i class="pilula"></i><div class="topo-lateral">${ic('logo', 'marca')}<span>Interclasse das Engenharias</span></div>` + ABAS[papel].map(([id, n, i]) => `<button class="aba" data-aba="${id}" ${id === aba ? 'aria-current="page"' : ''}>${ic(i)}${n}</button>`).join('')
+  if (topo) $('#rolagem').scrollTop = 0
+  $('#gol').hidden = papel !== 'publico'
+  pilulas()
+}
+
+/* A marcação desliza da opção antiga para a nova */
+const onde = {}
+function pilulas(animar = true) {
+  document.querySelectorAll('.seg, .abas').forEach((g) => {
+    const b = g.querySelector('[aria-pressed=true], [aria-current=page]'), p = g.querySelector('.pilula'); if (!b || !p) return
+    const k = g.id === 'abas' ? 'abas-' + papel : g.id || g.dataset.seg
+    const q = { transform: `translate(${b.offsetLeft}px, ${b.offsetTop}px)`, width: b.offsetWidth + 'px', height: b.offsetHeight + 'px' }
+    Object.assign(p.style, q)
+    if (animar && onde[k] && onde[k].transform !== q.transform) anima(p, [onde[k], q], 320)
+    onde[k] = q
+  })
+}
+new ResizeObserver(() => pilulas(false)).observe($('#aparelho'))
+
+/* Troca de abas: transição curta na direção da aba escolhida */
+function trocarAba(nova) {
+  const ordem = ABAS[papel].map((a) => a[0]), d = Math.sign(ordem.indexOf(nova) - ordem.indexOf(aba)) * 18
+  const lateral = $('#aparelho').clientWidth >= 820
+  aba = nova; pintar(1)
+  if (d) anima($('#rolagem'), [{ opacity: 0, transform: lateral ? `translateY(${d}px)` : `translateX(${d}px)` }, { opacity: 1, transform: 'none' }], 260)
+}
+
+/* Linhas que saem se recolhem; linhas que voltam se abrem */
+function blocoDoJogo(id) {
+  const l = $(`[data-jogo="${id}"]`); if (!l) return []
+  const lista = l.parentElement
+  return lista.children.length > 1 ? [l] : [lista.previousElementSibling, lista]
+}
+function altura(el, abrir) {
+  const c = getComputedStyle(el), zero = { height: 0, opacity: 0, marginTop: 0, marginBottom: 0, paddingTop: 0, paddingBottom: 0 }
+  const cheio = { height: el.offsetHeight + 'px', opacity: 1, marginTop: c.marginTop, marginBottom: c.marginBottom, paddingTop: c.paddingTop, paddingBottom: c.paddingBottom }
+  el.style.overflow = 'hidden'
+  return anima(el, abrir ? [zero, cheio] : [cheio, zero], 320, { fill: abrir ? 'none' : 'forwards' }).then(() => { if (abrir) el.style.overflow = '' })
+}
+const semNada = () => [...document.querySelectorAll('#rolagem .vazio')].map((v) => v.textContent)
+function pintarAbrindo(id, recolheu = false) {
+  const antes = semNada(), jaEstava = !recolheu && !!$(`[data-jogo="${id}"]`)
+  pintar()
+  if (!jaEstava) blocoDoJogo(id).forEach((el) => altura(el, true))
+  document.querySelectorAll('#rolagem .vazio').forEach((v) => { if (!antes.includes(v.textContent)) altura(v, true) })
+}
+
+/* Painel de resultado */
+function abrir(id) {
+  const j = jogos.find((x) => x.id === id)
+  edit = { ...j, pa: j.pa ?? 0, pb: j.pb ?? 0 }; foco = id
+  $('#aviso').classList.remove('on'); painel(); ligar('#painel', '#veu', true); $('#painel').scrollTop = 0; $('#painel [data-fechar]').focus({ preventScroll: true })
+}
+function painel(erro = '') {
+  const j = edit
+  const passo = (k, r) => `<span class="passo"><button data-p="${k}" data-n="-1" aria-label="Diminuir ${r}" ${j[k] ? '' : 'disabled'}>${ic('menos')}</button><button data-p="${k}" data-n="1" aria-label="Aumentar ${r}">${ic('mais')}</button></span>`
+  const lado = (e, k) => `<div class="pl">${escudo(e)}<b>${CURSO[e.c]}</b><small>${e.s}º semestre</small><output aria-live="polite">${j[k]}</output>${passo(k, `placar de ${nome(e)}`)}</div>`
+  const bt = (cls, a, t) => `<button class="bt ${cls}" data-acao="${a}">${t}</button>`
+  $('#painel').innerHTML = `<div class="puxador"></div><div class="painel-topo"><button data-fechar>Cancelar</button><h2 id="painel-t">${j.st === 'fim' ? 'Corrigir resultado' : 'Lançar resultado'}</h2><span></span></div>
+    <p class="painel-sub">${j.m} · ${j.r}ª rodada · ${dia(j.d)}</p>
+    <div class="placares">${lado(j.a, 'pa')}${lado(j.b, 'pb')}</div>
+    ${j.m === 'Futsal' ? `<div class="lista"><div class="linha"><span class="cartao"></span>Cartões amarelos<span class="v">${j.am}</span>${passo('am', 'cartões amarelos')}</div><div class="linha"><span class="cartao verm"></span>Cartões vermelhos<span class="v">${j.vm}</span>${passo('vm', 'cartões vermelhos')}</div></div>` : ''}
+    ${erro ? `<p class="nota erro" role="alert">${erro}</p>` : j.m === 'Vôlei' ? '<p class="nota">No vôlei, o placar é o número de sets vencidos.</p>' : ''}
+    <div class="acoes">${j.st === 'agenda' ? bt('cheio', 'vivo', 'Começar partida') + bt('claro', 'fim', 'Lançar placar final') : j.st === 'vivo' ? bt('cheio', 'vivo', 'Atualizar placar') + bt('claro', 'fim', 'Encerrar partida') : bt('cheio', 'fim', 'Salvar correção')}${bt('perigo', 'excluir', 'Excluir partida')}</div>`
+}
+function ligar(p, v, on) { $(p).classList.toggle('on', on); $(v).classList.toggle('on', on) }
+function fechar() { ligar('#painel', '#veu', false); $(`[data-jogo="${foco}"]`)?.focus({ preventScroll: true }) }
+let relogio
+function avisar(texto, rotulo = '', fn) {
+  const a = $('#aviso'); a.children[0].textContent = texto; a.children[1].textContent = rotulo
+  a.style.paddingRight = rotulo ? '' : '18px'
+  a.children[1].onclick = () => { fn?.(); a.classList.remove('on') }
+  a.classList.add('on'); clearTimeout(relogio); relogio = setTimeout(() => a.classList.remove('on'), 5000)
+}
+async function aplicar(id, novos, texto) {
+  const antes = jogos, st = (l) => l.find((j) => j.id === id)?.st
+  const saiu = st(antes) !== st(novos)
+  jogos = novos; fechar()
+  avisar(texto, 'Desfazer', () => { jogos = antes; pintarAbrindo(id) })
+  if (saiu) { await espera(240); if (jogos === novos) await Promise.all(blocoDoJogo(id).map((el) => altura(el, false))) }
+  if (jogos !== novos) return // desfeito no meio do caminho: a tela já foi redesenhada
+  saiu ? pintarAbrindo(id, true) : pintar()
+  if (document.activeElement === document.body) $(`[data-jogo="${id}"]`)?.focus({ preventScroll: true })
+}
+function salvar(st) {
+  if (st === 'fim' && edit.m === 'Vôlei' && edit.pa === edit.pb) return painel('No vôlei não há empate. Ajuste os sets vencidos.')
+  const antes = jogos.find((j) => j.id === edit.id).st
+  aplicar(edit.id, jogos.map((j) => (j.id === edit.id ? { ...edit, st } : j)), st === 'vivo' ? (antes === 'agenda' ? 'Partida começou' : 'Placar atualizado') : antes === 'fim' ? 'Correção salva' : 'Partida encerrada')
+}
+function pedirExclusao() {
+  $('#confirma').innerHTML = `<div class="cx"><h2 id="conf-t">Excluir esta partida?</h2><p>${nome(edit.a)} x ${nome(edit.b)}. O placar sai dos resultados e da classificação.</p><div class="acoes"><button class="bt perigo" style="background:#fbe9e8" data-excluir>Excluir partida</button><button class="bt" style="background:var(--fill)" data-manter>Cancelar</button></div></div>`
+  ligar('#confirma', '#veu2', true); $('[data-manter]').focus({ preventScroll: true })
+}
+const manter = () => ligar('#confirma', '#veu2', false)
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return
+  const d = b.dataset, s = b.closest('.seg')
+  if (b.id === 'gol') {
+    if (!jogos.some((j) => j.st === 'vivo')) return avisar('Nenhum jogo ao vivo agora')
+    if (aba !== 'jogos') trocarAba('jogos')
+    if (filtro !== 'Todos' && !jogos.some((j) => j.st === 'vivo' && j.m === filtro)) filtro = 'Todos'
+    $('#rolagem').scrollTo({ top: 0, behavior: reduzido.matches ? 'auto' : 'smooth' })
+    const lado = Math.random() < .5 ? 'pa' : 'pb', alvo = jogos.find((j) => j.st === 'vivo').id
+    jogos = jogos.map((j) => (j.id === alvo ? { ...j, [lado]: j[lado] + 1 } : j)); return pintar()
+  }
+  if (s?.id === 'papel') { papel = d.v; aba = ABAS[papel][0][0]; manter(); fechar(); $('#aviso').classList.remove('on'); marcar(s, b); return pintar(1) }
+  if (s?.id === 'tela') { $('#aparelho').className = 'aparelho ' + d.v; marcar(s, b); return pilulas() }
+  if (s?.dataset.seg) { if (s.dataset.seg === 'filtro') filtro = d.v; else lista = d.v; const id = s.dataset.seg; pintar(); return $(`[data-seg=${id}] [aria-pressed=true]`).focus({ preventScroll: true }) }
+  if (d.aba) { trocarAba(d.aba); return $(`[data-aba=${aba}]`).focus({ preventScroll: true }) }
+  if (d.jogo) return abrir(+d.jogo)
+  if (d.fora) return avisar(`${d.fora}: fora deste protótipo`)
+  if ('fechar' in d) return fechar()
+  if (d.p) { edit[d.p] = Math.max(0, edit[d.p] + +d.n); painel(); const n = $(`[data-p=${d.p}][data-n="${d.n}"]`); return (n.disabled ? $(`[data-p=${d.p}][data-n="1"]`) : n).focus({ preventScroll: true }) }
+  if (d.acao === 'excluir') return pedirExclusao()
+  if (d.acao) return salvar(d.acao)
+  if ('manter' in d) return manter()
+  if ('excluir' in d) { manter(); aplicar(edit.id, jogos.filter((j) => j.id !== edit.id), 'Partida excluída') }
+})
+const marcar = (s, b) => s.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b))
+$('#veu').onclick = fechar; $('#veu2').onclick = manter
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#confirma').classList.contains('on') ? manter() : $('#painel').classList.contains('on') && fechar() })
+$('#rolagem').addEventListener('scroll', (e) => $('#aparelho').classList.toggle('rolou', e.target.scrollTop > 36))
+/* Arrastar o painel para baixo fecha */
+let y0 = null
+$('#painel').addEventListener('pointerdown', (e) => { if (e.target.closest('.puxador') && $('#aparelho').clientWidth < 820) { y0 = e.clientY; $('#painel').setPointerCapture(e.pointerId); $('#painel').style.transition = 'none' } })
+$('#painel').addEventListener('pointermove', (e) => { if (y0 !== null) $('#painel').style.transform = `translateY(${Math.max(0, e.clientY - y0)}px)` })
+const soltar = (e) => { if (y0 === null) return; const dy = e.clientY - y0; y0 = null; $('#painel').style.cssText = ''; if (dy > 110) fechar() }
+$('#painel').addEventListener('pointerup', soltar); $('#painel').addEventListener('pointercancel', soltar)
+pintar()
+</script>
+</body>
+</html>

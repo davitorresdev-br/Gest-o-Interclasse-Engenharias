@@ -1,0 +1,12 @@
+.env
+.env.mcp
+.venv/
+__pycache__/
+.pytest_cache/
+_teste*
+.env.producao
+.discloud_app
+_deploy/
+_build_site/
+site/
+interclasse-discloud.zip

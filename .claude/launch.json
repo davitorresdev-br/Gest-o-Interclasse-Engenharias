@@ -1,0 +1,18 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "frontend",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--prefix", "frontend", "vite", "frontend"],
+      "port": 8443
+    },
+    {
+      "name": "backend-demo",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "--directory", "backend", "run.py"],
+      "env": { "MONGODB_URI": "mongomock://", "MONGODB_DB": "interclasse_demo_memoria", "CARREGAR_DEMO": "1" },
+      "port": 5000
+    }
+  ]
+}

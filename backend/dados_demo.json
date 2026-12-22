@@ -1,0 +1,726 @@
+{
+ "usuarios": [
+  {
+   "id": "u1",
+   "matricula": "2022101457",
+   "semestre": 5,
+   "nome": "Davi Torres",
+   "email": "davi.torres@senac.edu.br",
+   "perfil": "lider",
+   "turma": "Engenharia de Software"
+  },
+  {
+   "id": "u2",
+   "matricula": "2023102233",
+   "semestre": 3,
+   "nome": "Marina Kaori",
+   "email": "marina.kaori@senac.edu.br",
+   "perfil": "lider",
+   "turma": "Engenharia da Computação"
+  },
+  {
+   "id": "u3",
+   "matricula": "2021100918",
+   "semestre": 7,
+   "nome": "Rafael Nunes",
+   "email": "rafael.nunes@senac.edu.br",
+   "perfil": "lider",
+   "turma": "Engenharia de Produção"
+  },
+  {
+   "id": "u4",
+   "matricula": "2022101602",
+   "semestre": 5,
+   "nome": "Beatriz Lemos",
+   "email": "beatriz.lemos@senac.edu.br",
+   "perfil": "lider",
+   "turma": "Engenharia da Computação"
+  },
+  {
+   "id": "u5",
+   "matricula": "2024103310",
+   "semestre": 2,
+   "nome": "Caio Brandão",
+   "email": "caio.brandao@senac.edu.br",
+   "perfil": "lider",
+   "turma": "Engenharia de Produção"
+  },
+  {
+   "id": "u6",
+   "matricula": "2024203127",
+   "semestre": 1,
+   "nome": "Larissa Prado",
+   "email": "larissa.prado@senac.edu.br",
+   "perfil": "lider",
+   "turma": "Engenharia de Software"
+  },
+  {
+   "id": "u7",
+   "matricula": "2022101188",
+   "semestre": 5,
+   "nome": "Ana Clara Souza",
+   "email": "ana.souza@senac.edu.br",
+   "perfil": "membro",
+   "turma": "Engenharia de Software"
+  },
+  {
+   "id": "u8",
+   "matricula": "2024104455",
+   "semestre": 3,
+   "nome": "Davi Assunção",
+   "email": "membro.exemplo@example.com",
+   "perfil": "membro",
+   "turma": "Engenharia de Software"
+  },
+  {
+   "id": "c1",
+   "matricula": null,
+   "nome": "Comitê das Engenharias",
+   "email": "comite@senac.edu.br",
+   "perfil": "comite",
+   "turma": null,
+   "semestre": null
+  },
+  {
+   "id": "a1",
+   "matricula": null,
+   "nome": "Administrador",
+   "email": "admin@senac.edu.br",
+   "perfil": "admin",
+   "turma": null,
+   "semestre": null
+  }
+ ],
+ "equipes": [
+  {
+   "id": "e1",
+   "semestre": 5,
+   "modalidade": "futsal",
+   "turma": "Engenharia de Software",
+   "liderId": "u1",
+   "nome": "Eng. Software · 5º Semestre"
+  },
+  {
+   "id": "e2",
+   "semestre": 3,
+   "modalidade": "futsal",
+   "turma": "Engenharia da Computação",
+   "liderId": "u2",
+   "nome": "Eng. Computação · 3º Semestre"
+  },
+  {
+   "id": "e3",
+   "semestre": 7,
+   "modalidade": "futsal",
+   "turma": "Engenharia de Produção",
+   "liderId": "u3",
+   "nome": "Eng. Produção · 7º Semestre"
+  },
+  {
+   "id": "e4",
+   "semestre": 5,
+   "modalidade": "futsal",
+   "turma": "Engenharia da Computação",
+   "liderId": "u4",
+   "nome": "Eng. Computação · 5º Semestre"
+  },
+  {
+   "id": "e5",
+   "semestre": 5,
+   "modalidade": "volei",
+   "turma": "Engenharia de Software",
+   "liderId": "u1",
+   "nome": "Eng. Software · 5º Semestre"
+  },
+  {
+   "id": "e6",
+   "semestre": 2,
+   "modalidade": "volei",
+   "turma": "Engenharia de Produção",
+   "liderId": "u5",
+   "nome": "Eng. Produção · 2º Semestre"
+  },
+  {
+   "id": "e7",
+   "semestre": 3,
+   "modalidade": "volei",
+   "turma": "Engenharia da Computação",
+   "liderId": "u2",
+   "nome": "Eng. Computação · 3º Semestre"
+  },
+  {
+   "id": "e8",
+   "semestre": 1,
+   "modalidade": "volei",
+   "turma": "Engenharia de Software",
+   "liderId": "u6",
+   "nome": "Eng. Software · 1º Semestre"
+  }
+ ],
+ "membros": [
+  {
+   "id": "m1",
+   "nome": "Davi Torres",
+   "matricula": "2022101001",
+   "email": "davi.torres@senac.edu.br",
+   "foto": null,
+   "equipeId": "e1",
+   "funcao": "lider"
+  },
+  {
+   "id": "m2",
+   "nome": "Ana Clara Souza",
+   "matricula": "2023106305",
+   "email": "ana.souza@senac.edu.br",
+   "foto": null,
+   "equipeId": "e1",
+   "funcao": "membro"
+  },
+  {
+   "id": "m3",
+   "nome": "Bruno Matsuda",
+   "matricula": "2023103471",
+   "email": "bruno.matsuda@senac.edu.br",
+   "foto": null,
+   "equipeId": "e1",
+   "funcao": "membro"
+  },
+  {
+   "id": "m4",
+   "nome": "Camila Ferraz",
+   "matricula": "2023107468",
+   "email": "camila.ferraz@senac.edu.br",
+   "foto": null,
+   "equipeId": "e1",
+   "funcao": "membro"
+  },
+  {
+   "id": "m5",
+   "nome": "Diego Albuquerque",
+   "matricula": "2023101791",
+   "email": "diego.albuquerque@senac.edu.br",
+   "foto": null,
+   "equipeId": "e1",
+   "funcao": "membro"
+  },
+  {
+   "id": "m6",
+   "nome": "Marina Kaori",
+   "matricula": "2022102002",
+   "email": "marina.kaori@senac.edu.br",
+   "foto": null,
+   "equipeId": "e2",
+   "funcao": "lider"
+  },
+  {
+   "id": "m7",
+   "nome": "Eduarda Pires",
+   "matricula": "2023102186",
+   "email": "eduarda.pires@senac.edu.br",
+   "foto": null,
+   "equipeId": "e2",
+   "funcao": "membro"
+  },
+  {
+   "id": "m8",
+   "nome": "Felipe Raposo",
+   "matricula": "2023109779",
+   "email": "felipe.raposo@senac.edu.br",
+   "foto": null,
+   "equipeId": "e2",
+   "funcao": "membro"
+  },
+  {
+   "id": "m9",
+   "nome": "Gabriela Moura",
+   "matricula": "2023102542",
+   "email": "gabriela.moura@senac.edu.br",
+   "foto": null,
+   "equipeId": "e2",
+   "funcao": "membro"
+  },
+  {
+   "id": "m10",
+   "nome": "Henrique Tavares",
+   "matricula": "2023106991",
+   "email": "henrique.tavares@senac.edu.br",
+   "foto": null,
+   "equipeId": "e2",
+   "funcao": "membro"
+  },
+  {
+   "id": "m11",
+   "nome": "Rafael Nunes",
+   "matricula": "2022103003",
+   "email": "rafael.nunes@senac.edu.br",
+   "foto": null,
+   "equipeId": "e3",
+   "funcao": "lider"
+  },
+  {
+   "id": "m12",
+   "nome": "Isabela Quintana",
+   "matricula": "2023101950",
+   "email": "isabela.quintana@senac.edu.br",
+   "foto": null,
+   "equipeId": "e3",
+   "funcao": "membro"
+  },
+  {
+   "id": "m13",
+   "nome": "João Pedro Lins",
+   "matricula": "2023109313",
+   "email": "joao.lins@senac.edu.br",
+   "foto": null,
+   "equipeId": "e3",
+   "funcao": "membro"
+  },
+  {
+   "id": "m14",
+   "nome": "Karina Okada",
+   "matricula": "2023104517",
+   "email": "karina.okada@senac.edu.br",
+   "foto": null,
+   "equipeId": "e3",
+   "funcao": "membro"
+  },
+  {
+   "id": "m15",
+   "nome": "Lucas Bittencourt",
+   "matricula": "2023101614",
+   "email": "lucas.bittencourt@senac.edu.br",
+   "foto": null,
+   "equipeId": "e3",
+   "funcao": "membro"
+  },
+  {
+   "id": "m16",
+   "nome": "Beatriz Lemos",
+   "matricula": "2022104004",
+   "email": "beatriz.lemos@senac.edu.br",
+   "foto": null,
+   "equipeId": "e4",
+   "funcao": "lider"
+  },
+  {
+   "id": "m17",
+   "nome": "Mariana Castello",
+   "matricula": "2023102408",
+   "email": "mariana.castello@senac.edu.br",
+   "foto": null,
+   "equipeId": "e4",
+   "funcao": "membro"
+  },
+  {
+   "id": "m18",
+   "nome": "Nícolas Barreto",
+   "matricula": "2023108104",
+   "email": "nicolas.barreto@senac.edu.br",
+   "foto": null,
+   "equipeId": "e4",
+   "funcao": "membro"
+  },
+  {
+   "id": "m19",
+   "nome": "Olívia Sampaio",
+   "matricula": "2023107851",
+   "email": "olivia.sampaio@senac.edu.br",
+   "foto": null,
+   "equipeId": "e4",
+   "funcao": "membro"
+  },
+  {
+   "id": "m20",
+   "nome": "Pedro Henrique Dias",
+   "matricula": "2023102144",
+   "email": "pedro.dias@senac.edu.br",
+   "foto": null,
+   "equipeId": "e4",
+   "funcao": "membro"
+  },
+  {
+   "id": "m21",
+   "nome": "Davi Torres",
+   "matricula": "2022101001",
+   "email": "davi.torres@senac.edu.br",
+   "foto": null,
+   "equipeId": "e5",
+   "funcao": "lider"
+  },
+  {
+   "id": "m22",
+   "nome": "Rebeca Fontana",
+   "matricula": "2023104943",
+   "email": "rebeca.fontana@senac.edu.br",
+   "foto": null,
+   "equipeId": "e5",
+   "funcao": "membro"
+  },
+  {
+   "id": "m23",
+   "nome": "Samuel Arantes",
+   "matricula": "2023102486",
+   "email": "samuel.arantes@senac.edu.br",
+   "foto": null,
+   "equipeId": "e5",
+   "funcao": "membro"
+  },
+  {
+   "id": "m24",
+   "nome": "Tainá Medeiros",
+   "matricula": "2023107955",
+   "email": "taina.medeiros@senac.edu.br",
+   "foto": null,
+   "equipeId": "e5",
+   "funcao": "membro"
+  },
+  {
+   "id": "m25",
+   "nome": "Caio Brandão",
+   "matricula": "2022105005",
+   "email": "caio.brandao@senac.edu.br",
+   "foto": null,
+   "equipeId": "e6",
+   "funcao": "lider"
+  },
+  {
+   "id": "m26",
+   "nome": "Vitor Hugo Paes",
+   "matricula": "2023101968",
+   "email": "vitor.paes@senac.edu.br",
+   "foto": null,
+   "equipeId": "e6",
+   "funcao": "membro"
+  },
+  {
+   "id": "m27",
+   "nome": "Yasmin Coelho",
+   "matricula": "2023103028",
+   "email": "yasmin.coelho@senac.edu.br",
+   "foto": null,
+   "equipeId": "e6",
+   "funcao": "membro"
+  },
+  {
+   "id": "m28",
+   "nome": "Thiago Rezende",
+   "matricula": "2023104657",
+   "email": "thiago.rezende@senac.edu.br",
+   "foto": null,
+   "equipeId": "e6",
+   "funcao": "membro"
+  },
+  {
+   "id": "m29",
+   "nome": "Marina Kaori",
+   "matricula": "2022102002",
+   "email": "marina.kaori@senac.edu.br",
+   "foto": null,
+   "equipeId": "e7",
+   "funcao": "lider"
+  },
+  {
+   "id": "m30",
+   "nome": "Letícia Amaral",
+   "matricula": "2023102013",
+   "email": "leticia.amaral@senac.edu.br",
+   "foto": null,
+   "equipeId": "e7",
+   "funcao": "membro"
+  },
+  {
+   "id": "m31",
+   "nome": "Gustavo Peixoto",
+   "matricula": "2023107499",
+   "email": "gustavo.peixoto@senac.edu.br",
+   "foto": null,
+   "equipeId": "e7",
+   "funcao": "membro"
+  },
+  {
+   "id": "m32",
+   "nome": "Júlia Figueira",
+   "matricula": "2023101812",
+   "email": "julia.figueira@senac.edu.br",
+   "foto": null,
+   "equipeId": "e7",
+   "funcao": "membro"
+  },
+  {
+   "id": "m33",
+   "nome": "Larissa Prado",
+   "matricula": "2022106006",
+   "email": "larissa.prado@senac.edu.br",
+   "foto": null,
+   "equipeId": "e8",
+   "funcao": "lider"
+  },
+  {
+   "id": "m34",
+   "nome": "Mateus Carvalhal",
+   "matricula": "2023104622",
+   "email": "mateus.carvalhal@senac.edu.br",
+   "foto": null,
+   "equipeId": "e8",
+   "funcao": "membro"
+  },
+  {
+   "id": "m35",
+   "nome": "Sofia Valadares",
+   "matricula": "2023101763",
+   "email": "sofia.valadares@senac.edu.br",
+   "foto": null,
+   "equipeId": "e8",
+   "funcao": "membro"
+  },
+  {
+   "id": "m36",
+   "nome": "André Lacerda",
+   "matricula": "2023103181",
+   "email": "andre.lacerda@senac.edu.br",
+   "foto": null,
+   "equipeId": "e8",
+   "funcao": "membro"
+  },
+  {
+   "id": "m37",
+   "nome": "Ana Clara Souza",
+   "matricula": "2023106305",
+   "email": "ana.souza@senac.edu.br",
+   "foto": null,
+   "equipeId": "e5",
+   "funcao": "membro"
+  }
+ ],
+ "partidas": [
+  {
+   "id": "p1",
+   "modalidade": "futsal",
+   "rodada": 1,
+   "data": "2027-03-06",
+   "hora": "09:00",
+   "local": "Quadra 1",
+   "timeA": "e1",
+   "timeB": "e3",
+   "placarA": 4,
+   "placarB": 2,
+   "status": "encerrada",
+   "cartoes": {
+    "amarelos": 3,
+    "vermelhos": 0
+   }
+  },
+  {
+   "id": "p2",
+   "modalidade": "futsal",
+   "rodada": 1,
+   "data": "2027-03-06",
+   "hora": "10:00",
+   "local": "Quadra 2",
+   "timeA": "e2",
+   "timeB": "e4",
+   "placarA": 3,
+   "placarB": 3,
+   "status": "encerrada",
+   "cartoes": {
+    "amarelos": 2,
+    "vermelhos": 1
+   }
+  },
+  {
+   "id": "p3",
+   "modalidade": "futsal",
+   "rodada": 2,
+   "data": "2027-03-13",
+   "hora": "09:00",
+   "local": "Quadra 1",
+   "timeA": "e1",
+   "timeB": "e2",
+   "placarA": 1,
+   "placarB": 2,
+   "status": "encerrada",
+   "cartoes": {
+    "amarelos": 4,
+    "vermelhos": 0
+   }
+  },
+  {
+   "id": "p4",
+   "modalidade": "futsal",
+   "rodada": 2,
+   "data": "2027-03-13",
+   "hora": "10:00",
+   "local": "Quadra 2",
+   "timeA": "e3",
+   "timeB": "e4",
+   "placarA": 0,
+   "placarB": 2,
+   "status": "encerrada",
+   "cartoes": {
+    "amarelos": 1,
+    "vermelhos": 0
+   }
+  },
+  {
+   "id": "p5",
+   "modalidade": "futsal",
+   "rodada": 3,
+   "data": "2027-03-20",
+   "hora": "09:00",
+   "local": "Quadra 1",
+   "timeA": "e1",
+   "timeB": "e4",
+   "placarA": 5,
+   "placarB": 1,
+   "status": "encerrada",
+   "cartoes": {
+    "amarelos": 2,
+    "vermelhos": 1
+   }
+  },
+  {
+   "id": "p6",
+   "modalidade": "futsal",
+   "rodada": 3,
+   "data": "2027-03-20",
+   "hora": "10:00",
+   "local": "Quadra 2",
+   "timeA": "e2",
+   "timeB": "e3",
+   "placarA": 2,
+   "placarB": 1,
+   "status": "ao vivo",
+   "cartoes": {
+    "amarelos": 1,
+    "vermelhos": 0
+   }
+  },
+  {
+   "id": "p7",
+   "modalidade": "futsal",
+   "rodada": 4,
+   "data": "2027-03-27",
+   "hora": "09:00",
+   "local": "Quadra 1",
+   "timeA": "e3",
+   "timeB": "e1",
+   "placarA": null,
+   "placarB": null,
+   "status": "agendada",
+   "cartoes": {
+    "amarelos": 0,
+    "vermelhos": 0
+   }
+  },
+  {
+   "id": "p8",
+   "modalidade": "volei",
+   "rodada": 1,
+   "data": "2027-03-06",
+   "hora": "11:00",
+   "local": "Quadra 1",
+   "timeA": "e5",
+   "timeB": "e6",
+   "placarA": 2,
+   "placarB": 1,
+   "status": "encerrada",
+   "cartoes": {
+    "amarelos": 0,
+    "vermelhos": 0
+   }
+  },
+  {
+   "id": "p9",
+   "modalidade": "volei",
+   "rodada": 1,
+   "data": "2027-03-06",
+   "hora": "12:00",
+   "local": "Quadra 2",
+   "timeA": "e7",
+   "timeB": "e8",
+   "placarA": 0,
+   "placarB": 2,
+   "status": "encerrada",
+   "cartoes": {
+    "amarelos": 0,
+    "vermelhos": 0
+   }
+  },
+  {
+   "id": "p10",
+   "modalidade": "volei",
+   "rodada": 2,
+   "data": "2027-03-13",
+   "hora": "11:00",
+   "local": "Quadra 1",
+   "timeA": "e5",
+   "timeB": "e8",
+   "placarA": 1,
+   "placarB": 2,
+   "status": "encerrada",
+   "cartoes": {
+    "amarelos": 0,
+    "vermelhos": 0
+   }
+  },
+  {
+   "id": "p11",
+   "modalidade": "volei",
+   "rodada": 2,
+   "data": "2027-03-13",
+   "hora": "12:00",
+   "local": "Quadra 2",
+   "timeA": "e6",
+   "timeB": "e7",
+   "placarA": 2,
+   "placarB": 0,
+   "status": "encerrada",
+   "cartoes": {
+    "amarelos": 0,
+    "vermelhos": 0
+   }
+  },
+  {
+   "id": "p12",
+   "modalidade": "volei",
+   "rodada": 3,
+   "data": "2027-03-20",
+   "timeA": "e5",
+   "timeB": "e7",
+   "placarA": null,
+   "placarB": null,
+   "status": "agendada",
+   "cartoes": {
+    "amarelos": 0,
+    "vermelhos": 0
+   }
+  }
+ ],
+ "destaques": [
+  {
+   "nome": "Ana Clara Souza",
+   "equipeId": "e1",
+   "marca": "11 gols"
+  },
+  {
+   "nome": "Mateus Carvalhal",
+   "equipeId": "e8",
+   "marca": "64 pontos"
+  },
+  {
+   "nome": "Eduarda Pires",
+   "equipeId": "e2",
+   "marca": "9 gols"
+  },
+  {
+   "nome": "Rebeca Fontana",
+   "equipeId": "e5",
+   "marca": "41 pontos"
+  },
+  {
+   "nome": "Bruno Matsuda",
+   "equipeId": "e1",
+   "marca": "7 gols"
+  }
+ ]
+}

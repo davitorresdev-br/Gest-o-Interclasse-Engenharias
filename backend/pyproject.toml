@@ -1,0 +1,22 @@
+[project]
+name = "interclasse-backend"
+version = "1.0.0"
+description = "API (Flask + MongoDB) e servidor MCP do Interclasse das Engenharias"
+requires-python = ">=3.11"
+dependencies = [
+    "flask>=3.1,<4",
+    "pymongo>=4.10,<5",
+    "python-dotenv>=1.0",
+    "pillow>=11",
+    "mcp>=2.2,<3",
+    "requests>=2.32",
+    "gevent>=25.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "mongomock>=4.3"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

@@ -5,7 +5,7 @@ export const regulamento = {
   regras: [
     {
       titulo: 'Modalidades',
-      texto: 'O Interclasse das Engenharias contempla três modalidades: futsal, vôlei e ping-pong. Cada turma participante pode inscrever equipes em todas elas, e um mesmo aluno pode atuar em modalidades diferentes, desde que não esteja em duas equipes da mesma modalidade.',
+      texto: 'O Interclasse das Engenharias contempla, nesta fase de testes, duas modalidades: futsal e vôlei. Cada turma participante pode inscrever equipes em ambas, e um mesmo aluno pode atuar em modalidades diferentes, desde que não esteja em duas equipes da mesma modalidade.',
     },
     {
       titulo: 'Formato do campeonato',

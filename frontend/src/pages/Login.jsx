@@ -1,22 +1,17 @@
 import { useState } from 'react'
-import { useLocation, useNavigate, Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import AuthShell from '../components/AuthShell'
-import SeletorPerfil from '../components/SeletorPerfil'
 import CampoTexto from '../components/CampoTexto'
 import Botao from '../components/Botao'
 import Aviso from '../components/Aviso'
 import { useAuth } from '../context/AuthContext'
-import { PERFIS } from '../data/constantes'
-
-export const rotaInicial = (perfil) =>
-  perfil === PERFIS.COMITE ? '/comite' : perfil === PERFIS.MEMBRO ? '/membro/chaveamento' : '/lider/cadastro'
+import { podeAbrir, rotaInicial } from '../lib/rotas'
 
 export default function Login() {
   const { entrar } = useAuth()
   const navigate = useNavigate()
-  const location = useLocation()
-  const [perfil, setPerfil] = useState(PERFIS.LIDER)
-  const [email, setEmail] = useState(location.state?.email ?? '')
+  const { state } = useLocation()
+  const [email, setEmail] = useState(state?.email ?? '')
   const [senha, setSenha] = useState('')
   const [erros, setErros] = useState({})
   const [erroGeral, setErroGeral] = useState('')
@@ -32,8 +27,8 @@ export default function Login() {
     if (Object.keys(novos).length) return
     setEnviando(true)
     try {
-      const u = await entrar(email, senha, perfil)
-      navigate(rotaInicial(u.perfil), { replace: true })
+      const u = await entrar(email, senha)
+      navigate(state?.de && podeAbrir(u, state.de.split('?')[0]) ? state.de : rotaInicial(u), { replace: true })
     } catch (err) {
       setErroGeral(err.message)
       setEnviando(false)
@@ -42,34 +37,18 @@ export default function Login() {
 
   return (
     <AuthShell
-      titulo="Interclasse das Engenharias"
-      subtitulo={perfil === PERFIS.LIDER ? 'Acesso de Líderes de Equipe' : 'Acesso de Membros de Equipe'}
-      rodape={
-        <>
-          Ainda não tem conta?{' '}
-          <Link to="/criar-conta" state={{ perfil }} className="font-semibold text-primario underline-offset-4 hover:underline">Criar conta</Link>
-          <span className="mx-2 text-borda">|</span>
-          <Link to="/estatisticas" className="hover:text-marinho">Ver estatísticas</Link>
-        </>
-      }
+      titulo="Entrar"
+      subtitulo="Para líderes, membros de equipe e Comitê. Os jogos são abertos a todos."
+      rodape={<>Ainda não tem conta? <Link to="/criar-conta" className="font-semibold text-destaque">Criar conta</Link></>}
     >
-      {location.state?.negado && <div className="mt-6"><Aviso tom="erro">Seu perfil não tem acesso a essa área. Entre com outra conta.</Aviso></div>}
-      {location.state?.mensagem && <div className="mt-6"><Aviso tom="sucesso">{location.state.mensagem}</Aviso></div>}
-
-      <SeletorPerfil valor={perfil} onChange={(p) => { setPerfil(p); setErroGeral('') }} />
-
-      <form onSubmit={enviar} noValidate className="mt-6 space-y-5">
-        <CampoTexto rotulo="E-mail" type="email" autoComplete="email" placeholder="nome@senac.edu.br" value={email} onChange={(e) => setEmail(e.target.value)} erro={erros.email} />
-        <div>
-          <CampoTexto rotulo="Senha" type="password" autoComplete="current-password" placeholder="••••••" value={senha} onChange={(e) => setSenha(e.target.value)} erro={erros.senha} />
-          <div className="mt-2 text-right">
-            <Link to="/redefinir-senha" state={{ email }} className="text-sm font-medium text-destaque underline-offset-4 hover:underline">Esqueceu sua senha?</Link>
-          </div>
-        </div>
+      {state?.negado && <div className="mb-5"><Aviso tom="erro">Sua conta não tem acesso a essa página. Entre com outra conta.</Aviso></div>}
+      {state?.mensagem && <div className="mb-5"><Aviso tom="sucesso">{state.mensagem}</Aviso></div>}
+      <form onSubmit={enviar} noValidate className="grid gap-4">
+        <CampoTexto rotulo="E-mail" type="email" autoComplete="email" autoCapitalize="none" placeholder="nome@senac.edu.br" value={email} onChange={(e) => setEmail(e.target.value)} erro={erros.email} />
+        <CampoTexto rotulo="Senha" type="password" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} erro={erros.senha} />
         {erroGeral && <Aviso tom="erro">{erroGeral}</Aviso>}
-        <Botao type="submit" carregando={enviando} className="w-full">
-          {enviando ? 'Entrando…' : `Entrar como ${perfil === PERFIS.LIDER ? 'líder' : 'membro'}`}
-        </Botao>
+        <Botao type="submit" carregando={enviando} className="mt-1 w-full">{enviando ? 'Entrando…' : 'Entrar'}</Botao>
+        <Link to="/redefinir-senha" state={{ email }} className="inline-flex min-h-11 items-center justify-center text-destaque">Esqueci minha senha</Link>
       </form>
     </AuthShell>
   )
