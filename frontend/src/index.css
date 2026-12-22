@@ -157,6 +157,21 @@
   .campo:focus { outline: 2px solid #2a6fe1; outline-offset: 0; border-radius: 14px; }
   .campo[aria-invalid='true'] { border-color: var(--color-erro); }
 
+  /* ---------- lista do <select>: continua nativo (teclado, leitor de tela), só muda a aparência.
+     Navegador sem suporte a base-select mostra a lista padrão dele. */
+  .seletor { appearance: none; padding-right: 40px; cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  @supports (appearance: base-select) {
+    .seletor, .seletor::picker(select) { appearance: base-select; }
+    .seletor { display: block; line-height: 46px; }
+    .seletor::picker-icon { display: none; }
+    .seletor::picker(select) { margin: 6px 0; padding: 6px; border: 0; border-radius: 18px; background: #fff; color: var(--color-marinho); box-shadow: 0 0 0 0.5px var(--linha), 0 10px 34px rgba(12, 36, 83, 0.2); max-height: min(340px, 60dvh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(60, 60, 67, 0.3) transparent; animation: lista 0.2s var(--curva); }
+    .seletor option { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border-radius: 12px; font-size: 17px; line-height: 1.25; white-space: normal; }
+    .seletor option:hover, .seletor option:focus-visible { background: rgba(16, 68, 158, 0.1); outline: none; }
+    .seletor option:checked { font-weight: 600; color: var(--color-destaque); }
+    .seletor option::checkmark { content: ''; flex: none; order: 1; width: 7px; height: 13px; margin: -3px 4px 0 auto; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .seletor option[hidden] { display: none; }
+  }
+
   .figurinha.colou { animation: cola 0.5s var(--curva); }
   .esqueleto { border-radius: 22px; background: #fff; animation: pulsa 1.6s infinite; }
 }
@@ -168,6 +183,7 @@
 @keyframes entra-topo { from { transform: translateY(-105%); } }
 @keyframes brilho { 18% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes desce { from { transform: translate(-50%, -90px); } }
+@keyframes lista { from { opacity: 0; transform: translateY(-6px); } }
 @keyframes cola { 0% { transform: scale(1.18) rotate(-4deg); opacity: 0.4; } 60% { transform: scale(0.97) rotate(0.6deg); opacity: 1; } 100% { transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {

@@ -7,8 +7,8 @@ export default function CampoSelecao({ rotulo, opcoes, erro, dica, className = '
     <div className={`min-w-0 ${className}`}>
       <label htmlFor={id} className="mb-1.5 ml-1 block text-[15px] font-medium">{rotulo}</label>
       <div className="relative">
-        <select id={id} aria-invalid={!!erro} aria-describedby={erro || dica ? `${id}-msg` : undefined} className="campo cursor-pointer appearance-none truncate pr-10" {...props}>
-          {opcoes.map((o) => <option key={o.valor} value={o.valor}>{o.rotulo}</option>)}
+        <select id={id} aria-invalid={!!erro} aria-describedby={erro || dica ? `${id}-msg` : undefined} className="campo seletor" {...props}>
+          {opcoes.map((o) => <option key={o.valor} value={o.valor} hidden={o.rotulo === 'Selecione'}>{o.rotulo}</option>)}
         </select>
         <Icone nome="seta" className="pointer-events-none absolute right-3 top-4 !h-4 !w-4 rotate-90 text-texto-2" />
       </div>
