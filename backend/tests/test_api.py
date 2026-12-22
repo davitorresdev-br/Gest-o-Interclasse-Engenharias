@@ -3,6 +3,7 @@
 import base64
 import io
 
+import pytest
 from PIL import Image
 
 LIDER = "davi.torres@senac.edu.br"  # u1: lidera e1 (futsal) e e5 (vôlei)
@@ -414,3 +415,135 @@ def test_promocao_vale_na_hora_sem_novo_login(cli, novo_cli):
     cli.entrar(ADMIN)
     cli.put("/api/admin/contas/u8/comite", {"comite": True})
     assert membro.get("/api/grupos")[0] == 200
+
+
+# ------------------------------------------------------------------ horário e local dos jogos
+
+BASE_PARTIDA = {"modalidade": "futsal", "rodada": 5, "data": "2027-04-03", "timeA": "e1", "timeB": "e2"}
+
+
+def test_partida_com_horario_e_local(cli):
+    cli.entrar(COMITE, "comite")
+    st, p = cli.post("/api/partidas", {**BASE_PARTIDA, "hora": "14:30", "local": "  Quadra   1 "})
+    assert st == 201 and (p["hora"], p["local"]) == ("14:30", "Quadra 1")
+    publica = next(x for x in cli.get("/api/partidas")[1] if x["id"] == p["id"])
+    assert (publica["hora"], publica["local"]) == ("14:30", "Quadra 1")
+
+
+def test_partida_sem_horario_e_local_continua_valida(cli, db):
+    cli.entrar(COMITE, "comite")
+    st, p = cli.post("/api/partidas", BASE_PARTIDA)
+    assert st == 201 and (p["hora"], p["local"]) == ("", "")
+    db.partidas.update_one({"_id": "p1"}, {"$unset": {"hora": "", "local": ""}})  # partida gravada antes desta versão
+    antiga = next(x for x in cli.get("/api/partidas")[1] if x["id"] == "p1")
+    assert (antiga["hora"], antiga["local"]) == ("", "")
+
+
+@pytest.mark.parametrize("hora", ["25:00", "14:60", "9:00", "14h30", 1430])
+def test_partida_recusa_horario_invalido(cli, hora):
+    cli.entrar(COMITE, "comite")
+    st, c = cli.post("/api/partidas", {**BASE_PARTIDA, "hora": hora})
+    assert st == 400 and "horário" in c["mensagem"]
+
+
+def test_partida_recusa_local_longo(cli):
+    cli.entrar(COMITE, "comite")
+    st, c = cli.post("/api/partidas", {**BASE_PARTIDA, "local": "x" * 61})
+    assert st == 400 and "local" in c["mensagem"]
+
+
+def test_comite_muda_horario_sem_mexer_no_placar(cli):
+    cli.entrar(COMITE, "comite")
+    antes = next(p for p in cli.get("/api/partidas")[1] if p["id"] == "p1")
+    st, p = cli.patch("/api/partidas/p1", {"hora": "10:00", "local": "Ginásio"})
+    assert st == 200 and p == {**antes, "hora": "10:00", "local": "Ginásio"}
+    # lançar o resultado depois não apaga o horário
+    st, p = cli.put("/api/partidas/p1", {"placarA": 1, "placarB": 0, "status": "encerrada"})
+    assert (p["hora"], p["local"]) == ("10:00", "Ginásio")
+    assert cli.patch("/api/partidas/nao-existe", {"hora": "10:00", "local": ""})[0] == 404
+
+
+def test_so_comite_muda_horario(cli):
+    cli.entrar(LIDER, "lider")
+    assert cli.patch("/api/partidas/p1", {"hora": "10:00", "local": ""})[0] == 403
+
+
+def test_partidas_do_mesmo_dia_em_ordem_de_horario(cli):
+    cli.entrar(COMITE, "comite")
+    ids = {h: cli.post("/api/partidas", {**BASE_PARTIDA, "hora": h})[1]["id"] for h in ("", "16:00", "09:00")}
+    ordem = [p["id"] for p in cli.get("/api/partidas")[1] if p["data"] == BASE_PARTIDA["data"]]
+    assert ordem == [ids["09:00"], ids["16:00"], ids[""]]  # sem horário definido fica por último
+
+
+# ------------------------------------------------------------------ equipes de quem está logado
+
+def test_membro_ve_em_que_equipes_esta(cli):
+    cli.entrar(MEMBRO, "membro")
+    st, minhas = cli.get("/api/usuarios/me/equipes")
+    assert st == 200 and {e["id"] for e in minhas} == {"e1", "e5"}  # ligada pelo e-mail, como em conta_do_membro
+    assert set(minhas[0]) == {"id", "nome", "modalidade", "turma", "semestre", "liderId", "funcao"}
+
+
+def test_conta_nova_entra_na_lista_quando_o_lider_adiciona_o_ra(cli, novo_cli):
+    c = novo_cli()
+    c.post("/api/auth/cadastro", {"nome": "Joana Nova", "email": "joana@senac.edu.br", "matricula": "2099000001", "turma": "Engenharia de Software", "semestre": 5, "senha": "abcdef", "perfil": "membro"})
+    c.entrar("joana@senac.edu.br", senha="abcdef")
+    assert c.get("/api/usuarios/me/equipes") == (200, [])
+    cli.entrar(LIDER, "lider")
+    cli.post("/api/equipes/e1/membros", {"nome": "Joana Nova", "matricula": "2099000001"})
+    assert [e["id"] for e in c.get("/api/usuarios/me/equipes")[1]] == ["e1"]
+
+
+def test_minhas_equipes_exige_login_e_nao_quebra_sem_matricula(cli, novo_cli):
+    assert novo_cli().get("/api/usuarios/me/equipes")[0] == 401
+    cli.entrar(COMITE, "comite")
+    assert cli.get("/api/usuarios/me/equipes") == (200, [])
+
+
+# ------------------------------------------------------------------ correção de nome e RA
+
+def _novo_membro(cli, matricula="2099000011", equipe="e1"):
+    return cli.post(f"/api/equipes/{equipe}/membros", {"nome": "Joana Nvoa", "matricula": matricula})[1]
+
+
+def test_lider_corrige_nome_e_ra(cli, db):
+    cli.entrar(LIDER, "lider")
+    m = _novo_membro(cli)
+    st, r = cli.patch(f"/api/membros/{m['id']}", {"nome": " Joana  Nova ", "matricula": "2099000001"})
+    assert st == 200 and (r["id"], r["nome"], r["matricula"]) == (m["id"], "Joana Nova", "2099000001")
+    assert db.membros.count_documents({"equipeId": "e1", "nome": "Joana Nova"}) == 1
+
+
+def test_correcao_valida_os_dados(cli):
+    cli.entrar(LIDER, "lider")
+    m = _novo_membro(cli)
+    assert cli.patch(f"/api/membros/{m['id']}", {"nome": "J", "matricula": "2099000001"})[0] == 400
+    assert cli.patch(f"/api/membros/{m['id']}", {"nome": "Joana Nova", "matricula": "12"})[0] == 400
+
+
+def test_correcao_respeita_a_regra_de_modalidade(cli):
+    cli.entrar(LIDER, "lider")
+    m = _novo_membro(cli)
+    st, c = cli.patch(f"/api/membros/{m['id']}", {"nome": "Joana Nova", "matricula": "2023102186"})  # futsal da e2
+    assert st == 409 and c["mensagem"] == "Este membro já está cadastrado em uma equipe desta modalidade"
+    st, c = cli.patch(f"/api/membros/{m['id']}", {"nome": "Joana Nova", "matricula": "2023106305"})  # Ana Clara, já na própria e1
+    assert st == 409 and "sua equipe" in c["mensagem"]
+
+
+def test_ra_com_conta_vinculada_so_o_comite_muda(cli):
+    """Sem isso, corrigir o RA viraria um jeito de o líder trocar um jogador por outro."""
+    cli.entrar(LIDER, "lider")
+    st, c = cli.patch("/api/membros/m2", {"nome": "Ana Clara Souza", "matricula": "2099000001"})
+    assert st == 409 and "Comitê" in c["mensagem"]
+    assert cli.patch("/api/membros/m2", {"nome": "Ana Clara de Souza", "matricula": "2023106305"})[0] == 200  # só o nome
+    cli.entrar(COMITE, "comite")
+    assert cli.patch("/api/membros/m2", {"nome": "Ana Clara Souza", "matricula": "2099000001"})[0] == 200
+
+
+def test_correcao_nao_vale_para_o_lider_nem_para_equipe_alheia(cli):
+    cli.entrar(LIDER, "lider")
+    assert cli.patch("/api/membros/m1", {"nome": "Outro Nome", "matricula": "2099000001"})[0] == 409
+    assert cli.patch("/api/membros/nao-existe", {"nome": "Outro Nome", "matricula": "2099000001"})[0] == 403
+    m = _novo_membro(cli)
+    cli.entrar(OUTRO_LIDER, "lider")
+    assert cli.patch(f"/api/membros/{m['id']}", {"nome": "Joana Nova", "matricula": "2099000001"})[0] == 403

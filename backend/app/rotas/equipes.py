@@ -12,12 +12,13 @@ from ..erros import ErroAPI
 from ..fotos import processar_data_url
 from ..regras import MODALIDADES, MSG_DUPLICADO_MODALIDADE, RE_MATRICULA, Perfis, Status, limpar_nome, nome_equipe_por_semestre
 from ..seguranca import corpo_json, eh_comite, exigir_login, exigir_perfil, usuario_atual
-from ..servicos import conta_do_membro, equipe_publica, listar_equipes, membro_publico
+from ..servicos import conta_do_membro, equipe_publica, listar_equipes, membro_publico, membros_da_conta
 
 bp = Blueprint("equipes", __name__)
 
 SO_COMITE_LIDER = "Somente o Comitê das Engenharias pode trocar o líder de uma equipe."
 SO_COMITE_REMOVER = "Somente o Comitê das Engenharias pode remover membros de uma equipe."
+RA_VINCULADO = "Este RA já está ligado a uma conta do site. Para trocá-lo, procure o Comitê das Engenharias."
 SO_COMITE_EXCLUIR = "Somente o Comitê das Engenharias pode excluir uma equipe."
 
 
@@ -42,10 +43,35 @@ def _conflito(matricula: str, equipe: dict) -> dict | None:
     return get_db().equipes.find_one({"_id": m["equipeId"]}) if m else None
 
 
+def _nome_e_matricula(d: dict) -> tuple[str, str]:
+    nome = limpar_nome(d.get("nome"))
+    matricula = str(d.get("matricula") or "").strip()
+    if len(nome) < 3 or len(nome) > 80:
+        raise ErroAPI("Informe o nome completo (3 a 80 caracteres).", 400)
+    if not RE_MATRICULA.match(matricula):
+        raise ErroAPI("RA/Matrícula: use apenas números (6 a 12 dígitos).", 400)
+    return nome, matricula
+
+
+def _recusar_repetida(matricula: str, equipe: dict) -> None:
+    if _conflito(matricula, equipe):
+        raise ErroAPI(MSG_DUPLICADO_MODALIDADE, 409)
+    if get_db().membros.find_one({"equipeId": equipe["_id"], "matricula": matricula}):
+        raise ErroAPI("Esta matrícula já faz parte da sua equipe.", 409)
+
+
 @bp.get("/equipes")
 def equipes():
     """Lista pública (nome, modalidade, turma, semestre): usada no chaveamento e nas estatísticas."""
     return jsonify(listar_equipes())
+
+
+@bp.get("/usuarios/me/equipes")
+@exigir_login
+def minhas_equipes():
+    """Em que elencos a pessoa logada está. É como o membro confere se o líder já o adicionou."""
+    funcoes = {m["equipeId"]: m["funcao"] for m in membros_da_conta(usuario_atual())}
+    return jsonify([{**e, "funcao": funcoes[e["id"]]} for e in listar_equipes() if e["id"] in funcoes])
 
 
 @bp.post("/equipes")
@@ -203,16 +229,8 @@ def cadastrar_membro(equipe_id):
     if not equipe or not _pode_gerenciar(u, equipe):
         raise ErroAPI("Você só pode cadastrar membros na sua própria equipe.", 403)
     d = corpo_json()
-    nome = limpar_nome(d.get("nome"))
-    matricula = str(d.get("matricula") or "").strip()
-    if len(nome) < 3 or len(nome) > 80:
-        raise ErroAPI("Informe o nome completo (3 a 80 caracteres).", 400)
-    if not RE_MATRICULA.match(matricula):
-        raise ErroAPI("RA/Matrícula: use apenas números (6 a 12 dígitos).", 400)
-    if _conflito(matricula, equipe):
-        raise ErroAPI(MSG_DUPLICADO_MODALIDADE, 409)
-    if db.membros.find_one({"equipeId": equipe_id, "matricula": matricula}):
-        raise ErroAPI("Esta matrícula já faz parte da sua equipe.", 409)
+    nome, matricula = _nome_e_matricula(d)
+    _recusar_repetida(matricula, equipe)
     foto = processar_data_url(d["foto"]) if d.get("foto") else None
 
     novo = {
@@ -226,6 +244,31 @@ def cadastrar_membro(equipe_id):
     if foto:
         novo["fotoVersao"] = _salvar_foto(novo["_id"], foto)
     return jsonify(membro_publico(novo)), 201
+
+
+@bp.patch("/membros/<membro_id>")
+@exigir_login
+def corrigir_membro(membro_id):
+    """Corrige nome ou RA digitados errado. Remover alguém continua sendo só do Comitê."""
+    u = usuario_atual()
+    db = get_db()
+    membro = db.membros.find_one({"_id": membro_id})
+    equipe = db.equipes.find_one({"_id": membro["equipeId"]}) if membro else None
+    if not membro or not equipe or not _pode_gerenciar(u, equipe):
+        raise ErroAPI("Você só pode corrigir membros da sua própria equipe.", 403)
+    if membro["funcao"] == "lider":
+        raise ErroAPI("Os dados do líder vêm da conta dele. O nome é alterado na aba Conta.", 409)
+    nome, matricula = _nome_e_matricula(corpo_json())
+    if matricula != membro["matricula"]:
+        # Um RA que já é de alguém não é erro de digitação: trocar seria substituir o jogador
+        if not eh_comite(u) and conta_do_membro(membro):
+            raise ErroAPI(RA_VINCULADO, 409)
+        _recusar_repetida(matricula, equipe)
+    try:
+        db.membros.update_one({"_id": membro_id}, {"$set": {"nome": nome, "matricula": matricula}})
+    except DuplicateKeyError:
+        raise ErroAPI(MSG_DUPLICADO_MODALIDADE, 409)
+    return jsonify(membro_publico({**membro, "nome": nome, "matricula": matricula}))
 
 
 def _salvar_foto(membro_id: str, dados: bytes) -> int:

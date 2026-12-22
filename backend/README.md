@@ -44,11 +44,11 @@ Coleções: `usuarios`, `equipes`, `membros`, `partidas`, `partidas_excluidas` (
 | `POST /api/auth/redefinir-senha/solicitar` · `/confirmar` | público |
 | `GET /api/equipes` · `GET /api/partidas` · `GET /api/estatisticas` | público |
 | `POST /api/equipes` | líder |
-| `GET /api/membros?equipeId=` · `GET /api/membros/conflito` · `POST /api/equipes/:id/membros` · `PUT /api/membros/:id/foto` | líder da equipe ou Comitê |
-| `GET /api/membros/:id/foto` | logado |
+| `GET /api/membros?equipeId=` · `GET /api/membros/conflito` · `POST /api/equipes/:id/membros` · `PATCH /api/membros/:id` · `PUT /api/membros/:id/foto` | líder da equipe ou Comitê |
+| `GET /api/membros/:id/foto` · `GET /api/usuarios/me/equipes` | logado |
 | `GET /api/estatisticas/equipe/:id` | líder da equipe ou Comitê |
 | `GET /api/grupos` · `PUT /api/equipes/:id/lider` · `DELETE /api/equipes/:id/membros/:mid` · `DELETE /api/equipes/:id` | Comitê |
-| `POST/PUT/DELETE /api/partidas` · `POST /api/partidas/:id/restaurar` · `PUT /api/estatisticas/destaques` | Comitê |
+| `POST/PUT/PATCH/DELETE /api/partidas` · `POST /api/partidas/:id/restaurar` · `PUT /api/estatisticas/destaques` | Comitê |
 | `GET /api/admin/contas` · `PUT /api/admin/contas/:id/comite` | Admin |
 
 ## Regras garantidas no servidor

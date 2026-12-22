@@ -66,3 +66,9 @@ async def test_auditoria_acha_problema_plantado(banco):
 async def test_resumo(banco):
     r = await chamar("interclasse_resumo")
     assert r["equipes_por_modalidade"] == {"Futsal": 4, "Vôlei": 4} and r["ao_vivo"]
+
+
+async def test_partidas_trazem_horario_e_local(banco):
+    banco.partidas.update_one({"_id": "p1"}, {"$set": {"hora": "14:30", "local": "Quadra 1"}})
+    p1 = next(p for p in await chamar("interclasse_partidas") if p["id"] == "p1")
+    assert (p1["hora"], p1["local"]) == ("14:30", "Quadra 1")

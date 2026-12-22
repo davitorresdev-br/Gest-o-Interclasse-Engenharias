@@ -18,7 +18,7 @@ import { useAvisos } from '../../context/AvisosContext'
 import useDados from '../../hooks/useDados'
 import useAoVivo from '../../hooks/useAoVivo'
 import { abrir, espera, recolher } from '../../lib/anima'
-import { dataLonga, maisCedo, maisRecente, nomeCurto, partesDaEquipe } from '../../lib/equipe'
+import { agendaDoJogo, dataLonga, maisCedo, maisRecente, nomeCurto, partesDaEquipe } from '../../lib/equipe'
 import * as api from '../../services/api'
 
 const { AGENDADA, AO_VIVO, ENCERRADA } = STATUS_PARTIDA
@@ -35,7 +35,7 @@ function proximoSabado() {
 function Agendar({ onCriada }) {
   const { usuario } = useAuth()
   const { equipes } = useEquipes()
-  const [form, setForm] = useState({ modalidade: MODALIDADES[0].id, rodada: '1', data: proximoSabado(), timeA: '', timeB: '' })
+  const [form, setForm] = useState({ modalidade: MODALIDADES[0].id, rodada: '1', data: proximoSabado(), hora: '', local: '', timeA: '', timeB: '' })
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
   const opcoes = (outra) => [{ valor: '', rotulo: 'Selecione' }, ...equipes.filter((e) => e.modalidade === form.modalidade && e.id !== outra).map((e) => ({ valor: e.id, rotulo: nomeCurto(e) }))]
@@ -63,15 +63,60 @@ function Agendar({ onCriada }) {
       <CampoSelecao rotulo="Equipe A" value={form.timeA} onChange={set('timeA')} opcoes={opcoes(form.timeB)} />
       <CampoSelecao rotulo="Equipe B" value={form.timeB} onChange={set('timeB')} opcoes={opcoes(form.timeA)} />
       <CampoTexto rotulo="Data (sábado)" type="date" value={form.data} onChange={set('data')} />
+      <CampoTexto rotulo="Horário" type="time" value={form.hora} onChange={set('hora')} />
+      <CampoTexto rotulo="Local" maxLength={60} placeholder="Ex.: Quadra 1" value={form.local} onChange={set('local')} />
       <CampoTexto rotulo="Rodada" type="number" inputMode="numeric" min="1" max="99" value={form.rodada} onChange={set('rodada')} />
+      <p className="col-span-2 -mt-1 ml-1 text-[13px] text-texto-2">Sem horário ou local, o site mostra “a definir”. Dá para preencher depois, tocando na partida.</p>
       {erro && <div className="col-span-2"><Aviso tom="erro">{erro}</Aviso></div>}
       <Botao type="submit" carregando={enviando} className="col-span-2">{enviando ? 'Agendando…' : 'Agendar partida'}</Botao>
     </form>
   )
 }
 
+/** Horário e local têm botão próprio: mudar a agenda não mexe no placar que está sendo digitado. */
+function Agenda({ partida: p, onSalvar }) {
+  const [form, setForm] = useState(null) // null: só mostra
+  const [erro, setErro] = useState('')
+  const [enviando, setEnviando] = useState(false)
+  const set = (chave) => (e) => setForm((f) => ({ ...f, [chave]: e.target.value }))
+
+  async function enviar(e) {
+    e.preventDefault()
+    setErro('')
+    setEnviando(true)
+    try {
+      await onSalvar(form)
+      setForm(null)
+    } catch (err) {
+      setErro(err.message)
+    } finally {
+      setEnviando(false)
+    }
+  }
+  if (!form) {
+    return (
+      <div className="lista">
+        <button type="button" className="linha" onClick={() => setForm({ hora: p.hora, local: p.local })}>
+          <Icone nome="relogio" className="text-destaque" />
+          <span className="min-w-0 break-words">{agendaDoJogo(p)}</span>
+          <span className="ml-auto shrink-0 text-destaque">Editar</span>
+        </button>
+      </div>
+    )
+  }
+  return (
+    <form onSubmit={enviar} noValidate className="grid grid-cols-2 gap-4">
+      <CampoTexto rotulo="Horário" type="time" value={form.hora} onChange={set('hora')} />
+      <CampoTexto rotulo="Local" maxLength={60} placeholder="Ex.: Quadra 1" value={form.local} onChange={set('local')} />
+      {erro && <div className="col-span-2"><Aviso tom="erro">{erro}</Aviso></div>}
+      <Botao variante="cinza" disabled={enviando} onClick={() => { setForm(null); setErro('') }}>Cancelar</Botao>
+      <Botao type="submit" variante="secundario" carregando={enviando}>Salvar</Botao>
+    </form>
+  )
+}
+
 /** Guarda a própria cópia do placar: atualizações vindas de outra pessoa não apagam o que está sendo digitado. */
-function Lancar({ partida: p, onSalvar, onExcluir }) {
+function Lancar({ partida: p, onSalvar, onAgenda, onExcluir }) {
   const { equipe } = useEquipes()
   const [v, setV] = useState({ a: p.placarA ?? 0, b: p.placarB ?? 0, amarelos: p.cartoes.amarelos, vermelhos: p.cartoes.vermelhos })
   const [erro, setErro] = useState('')
@@ -108,6 +153,7 @@ function Lancar({ partida: p, onSalvar, onExcluir }) {
   const botao = (variante, status, texto) => <Botao variante={variante} carregando={enviando === status} disabled={!!enviando} onClick={() => salvar(status)}>{texto}</Botao>
   return (
     <div className="grid gap-4">
+      {p.status !== ENCERRADA && <Agenda partida={p} onSalvar={onAgenda} />}
       <div className="grid grid-cols-2 gap-2.5">{lado(p.timeA, 'a')}{lado(p.timeB, 'b')}</div>
       {volei ? <p className="text-center text-[13px] text-texto-2">No vôlei, o placar é o número de sets vencidos.</p>
         : <div className="lista">{cartao('amarelos', 'Cartões amarelos', '#f2c230')}{cartao('vermelhos', 'Cartões vermelhos', 'var(--color-erro)')}</div>}
@@ -173,6 +219,13 @@ export default function Partidas() {
     await aplicar(antes.id, nova, mudou)
   }
 
+  async function salvarAgenda(dados) {
+    const nova = await api.mudarAgenda(editando.id, dados)
+    setDados((l) => l.map((p) => (p.id === nova.id ? nova : p)))
+    setEditando(nova) // o painel continua aberto, com o placar que estava sendo digitado
+    avisar('Horário e local salvos')
+  }
+
   async function excluir() {
     const p = editando
     const jogo = `${nomeCurto(equipe(p.timeA))} x ${nomeCurto(equipe(p.timeB))}`
@@ -219,7 +272,7 @@ export default function Partidas() {
         titulo={editando?.status === ENCERRADA ? 'Corrigir resultado' : 'Lançar resultado'}
         sub={editando && `${nomeModalidade(editando.modalidade)} · ${editando.rodada}ª rodada · ${dataLonga(editando.data)}`}
       >
-        {editando && <Lancar key={editando.id} partida={editando} onSalvar={salvar} onExcluir={excluir} />}
+        {editando && <Lancar key={editando.id} partida={editando} onSalvar={salvar} onAgenda={salvarAgenda} onExcluir={excluir} />}
       </Painel>
       <Painel aberto={agendando} onFechar={() => setAgendando(false)} titulo="Agendar partida" sub="Jogos só aos sábados, menos em novembro">
         <Agendar onCriada={(nova) => { setAgendando(false); setLista('lancar'); avisar('Partida agendada'); setDados((l) => [...(l ?? []).filter((p) => p.id !== nova.id), nova]) }} />

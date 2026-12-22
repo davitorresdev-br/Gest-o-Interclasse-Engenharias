@@ -58,6 +58,8 @@ export async function encontrarConflitoModalidade(matricula, equipeId) {
 }
 
 export const cadastrarMembro = (_usuario, { equipeId, nome, matricula, foto }) => enviar('POST', `/equipes/${equipeId}/membros`, { nome, matricula, foto })
+export const corrigirMembro = (membroId, { nome, matricula }) => enviar('PATCH', `/membros/${membroId}`, { nome, matricula })
+export const minhasEquipes = () => request('/usuarios/me/equipes')
 export const atualizarFotoMembro = (_usuario, membroId, foto) => enviar('PUT', `/membros/${membroId}/foto`, { foto })
 
 // ------------------------------------------------------------------ partidas e estatísticas
@@ -65,6 +67,7 @@ export const atualizarFotoMembro = (_usuario, membroId, foto) => enviar('PUT', `
 export const listarPartidas = (modalidade) => request(`/partidas${modalidade ? `?modalidade=${modalidade}` : ''}`)
 export const criarPartida = (_usuario, dados) => enviar('POST', '/partidas', dados)
 export const salvarResultado = (_usuario, partidaId, dados) => enviar('PUT', `/partidas/${partidaId}`, dados)
+export const mudarAgenda = (partidaId, { hora, local }) => enviar('PATCH', `/partidas/${partidaId}`, { hora, local })
 export const excluirPartida = (_usuario, partidaId) => request(`/partidas/${partidaId}`, { method: 'DELETE' })
 export const restaurarPartida = (partidaId) => enviar('POST', `/partidas/${partidaId}/restaurar`)
 export const salvarDestaques = (_usuario, lista) => enviar('PUT', '/estatisticas/destaques', { destaques: lista })

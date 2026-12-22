@@ -7,16 +7,52 @@ import Botao from '../components/Botao'
 import Painel from '../components/Painel'
 import Aviso from '../components/Aviso'
 import Icone from '../components/Icone'
-import { Carregando } from '../components/Estado'
-import { PERFIS, temPerfil } from '../data/constantes'
+import { Carregando, Falha } from '../components/Estado'
+import Escudo, { NomeEquipe } from '../components/Escudo'
+import { PERFIS, nomeModalidade, temPerfil } from '../data/constantes'
 import { useAuth } from '../context/AuthContext'
 import { useAvisos } from '../context/AvisosContext'
 import { areaDoCaminho } from '../lib/rotas'
+import useDados from '../hooks/useDados'
+import * as api from '../services/api'
 
 const ROTULO = { [PERFIS.LIDER]: 'Líder de equipe', [PERFIS.MEMBRO]: 'Membro de equipe', [PERFIS.COMITE]: 'Comitê das Engenharias', [PERFIS.ADMIN]: 'Administração' }
 
 function Atalho({ para, icone, children }) {
   return <Link to={para} className="linha"><Icone nome={icone} className="text-destaque" /><span>{children}</span><Icone nome="seta" className="ml-auto !h-4 !w-4 text-texto-2" /></Link>
+}
+
+/** Responde a primeira dúvida de quem cria conta: "já estou em alguma equipe?" */
+function MinhasEquipes({ usuario }) {
+  const { dados, erro, carregando, recarregar } = useDados(() => api.minhasEquipes(), [usuario.id])
+  return (
+    <section className="mb-6">
+      <h2 className="secao">Minhas equipes</h2>
+      {carregando && <Carregando linhas={1} altura={64} />}
+      {erro && !dados && <Falha mensagem={erro} onTentar={recarregar} />}
+      {dados?.length === 0 && (
+        <div className="cx px-4 py-3.5 text-[15px]">
+          <strong className="font-semibold">Você ainda não está em nenhuma equipe.</strong>
+          <p className="mt-1 text-texto-2">
+            {usuario.perfil === PERFIS.LIDER ? 'Crie a sua na aba Minha equipe.' : <>Passe seu RA <strong className="text-marinho">{usuario.matricula}</strong> ao líder da sua turma. Quando ele adicionar você, a equipe aparece aqui.</>}
+          </p>
+        </div>
+      )}
+      {dados?.length > 0 && (
+        <ul className="lista">
+          {dados.map((e) => (
+            <li key={e.id} className="relative">
+              <div className="linha">
+                <Escudo equipe={e} />
+                <NomeEquipe equipe={e} extra={nomeModalidade(e.modalidade)} />
+                {e.funcao === 'lider' && <span className="ml-auto shrink-0 rounded-full bg-ouro-bg px-2.5 py-1 text-[13px] font-semibold text-ouro-texto">Líder</span>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
 }
 
 function EditarNome({ onSalvo }) {
@@ -78,6 +114,8 @@ export default function Conta() {
           <span className="ml-auto text-destaque">Editar</span>
         </button>
       </div>
+
+      {usuario.matricula && <MinhasEquipes usuario={usuario} />}
 
       <div className="lista mb-6">
         {area !== 'comite' && doComite && <Atalho para="/comite/partidas" icone="comite">Ir para o Comitê</Atalho>}

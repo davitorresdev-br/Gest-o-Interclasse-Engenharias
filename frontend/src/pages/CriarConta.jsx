@@ -7,8 +7,8 @@ import CampoSelecao from '../components/CampoSelecao'
 import Botao from '../components/Botao'
 import Aviso from '../components/Aviso'
 import { useAuth } from '../context/AuthContext'
+import { useAvisos } from '../context/AvisosContext'
 import { PERFIS, TURMAS, SEMESTRES, nomeEquipePorSemestre } from '../data/constantes'
-import { rotaInicial } from '../lib/rotas'
 import * as api from '../services/api'
 
 const TIPOS = [{ id: PERFIS.MEMBRO, nome: 'Membro' }, { id: PERFIS.LIDER, nome: 'Líder de equipe' }]
@@ -17,6 +17,7 @@ const INICIAL = { nome: '', email: '', matricula: '', turma: '', semestre: '', s
 export default function CriarConta() {
   const navigate = useNavigate()
   const { entrar } = useAuth()
+  const { avisar } = useAvisos()
   const [perfil, setPerfil] = useState(PERFIS.MEMBRO)
   const [form, setForm] = useState(INICIAL)
   const [erros, setErros] = useState({})
@@ -51,7 +52,11 @@ export default function CriarConta() {
     setEnviando(true)
     try {
       await api.criarConta({ ...form, perfil })
-      navigate(rotaInicial(await entrar(form.email, form.senha)), { replace: true })
+      await entrar(form.email, form.senha)
+      // Cada um cai na tela que mostra o próximo passo: o líder cria a equipe, o membro vê se já está em uma
+      window.scrollTo(0, 0) // o formulário é comprido: sem isto a próxima tela abre rolada
+      navigate(lider ? '/equipe' : '/conta', { replace: true })
+      avisar(lider ? 'Conta criada. Agora crie sua equipe.' : 'Conta criada')
     } catch (err) {
       setErroGeral(err.message)
       setEnviando(false)

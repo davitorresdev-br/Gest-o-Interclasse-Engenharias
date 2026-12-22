@@ -149,7 +149,7 @@ def interclasse_partidas(
     status: Annotated[Literal["agendada", "ao vivo", "encerrada"] | None, Field(description="Filtrar pelo status")] = None,
     equipe: Annotated[str | None, Field(description="Id ou parte do nome de uma equipe")] = None,
 ) -> list[dict]:
-    """Partidas com nomes das equipes, data, placar, status e cartões (futsal)."""
+    """Partidas com nomes das equipes, data, horário, local, placar, status e cartões (futsal)."""
     db = _db()
     nomes = {e["_id"]: e["nome"] for e in db.equipes.find()}
     filtro: dict = {}
@@ -162,6 +162,7 @@ def interclasse_partidas(
         filtro["$or"] = [{"timeA": eid}, {"timeB": eid}]
     return [
         {"id": p["_id"], "modalidade": nome_modalidade(p["modalidade"]), "rodada": p["rodada"], "data": p["data"],
+         "hora": p.get("hora") or None, "local": p.get("local") or None,
          "time_a": nomes.get(p["timeA"], p["timeA"]), "time_b": nomes.get(p["timeB"], p["timeB"]),
          "placar": f"{p['placarA']} x {p['placarB']}" if p.get("placarA") is not None else None, "status": p["status"],
          **({"cartoes": p.get("cartoes")} if p["modalidade"] == "futsal" else {})}

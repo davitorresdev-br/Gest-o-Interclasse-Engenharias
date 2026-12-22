@@ -21,7 +21,11 @@ export const dataLonga = (iso) => {
   return t.charAt(0).toUpperCase() + t.slice(1)
 }
 
+/** "14:30 · Quadra 1", dizendo o que falta quando o Comitê ainda não definiu */
+export const agendaDoJogo = ({ hora, local }) => (hora || local ? `${hora || 'Horário a definir'} · ${local || 'Local a definir'}` : 'Horário e local a definir')
+
 /** [[data, partidas]], na ordem em que as partidas chegam */
 export const porData = (partidas) => Object.entries(partidas.reduce((o, p) => ((o[p.data] ??= []).push(p), o), {}))
-export const maisCedo = (l) => [...l].sort((a, b) => a.data.localeCompare(b.data) || a.rodada - b.rodada)
+const horaOuFim = (p) => p.hora || '99:99' // sem horário definido fica por último no dia
+export const maisCedo = (l) => [...l].sort((a, b) => a.data.localeCompare(b.data) || horaOuFim(a).localeCompare(horaOuFim(b)) || a.rodada - b.rodada)
 export const maisRecente = (l) => [...l].sort((a, b) => b.data.localeCompare(a.data) || b.rodada - a.rodada)

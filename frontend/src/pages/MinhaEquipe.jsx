@@ -48,10 +48,11 @@ function CriarEquipe({ modalidade, onCriada }) {
   )
 }
 
-function NovoMembro({ equipe, numero, onCadastrado }) {
+/** Adiciona alguém ao elenco ou, com `membro`, corrige o nome e o RA de quem já está nele. */
+function FormMembro({ equipe, numero, membro, onSalvo }) {
   const { usuario } = useAuth()
-  const [nome, setNome] = useState('')
-  const [matricula, setMatricula] = useState('')
+  const [nome, setNome] = useState(membro?.nome ?? '')
+  const [matricula, setMatricula] = useState(membro?.matricula ?? '')
   const [foto, setFoto] = useState(null)
   const [erros, setErros] = useState({})
   const [erroEnvio, setErroEnvio] = useState('')
@@ -82,7 +83,7 @@ function NovoMembro({ equipe, numero, onCadastrado }) {
     if (Object.keys(novos).length || conflito) return
     setEnviando(true)
     try {
-      onCadastrado(await api.cadastrarMembro(usuario, { equipeId: equipe.id, nome, matricula, foto }))
+      onSalvo(membro ? await api.corrigirMembro(membro.id, { nome, matricula }) : await api.cadastrarMembro(usuario, { equipeId: equipe.id, nome, matricula, foto }))
     } catch (err) {
       setErroEnvio(err.message)
       setEnviando(false)
@@ -91,12 +92,14 @@ function NovoMembro({ equipe, numero, onCadastrado }) {
 
   return (
     <form onSubmit={enviar} noValidate className="grid gap-4">
-      <div className="mx-auto w-[172px]"><FigurinhaMembro nome={nome} matricula={matricula} foto={foto} numero={numero} onFoto={escolherFoto} /></div>
+      {!membro && <div className="mx-auto w-[172px]"><FigurinhaMembro nome={nome} matricula={matricula} foto={foto} numero={numero} onFoto={escolherFoto} /></div>}
       {erros.foto && <p role="alert" className="text-center text-[13px] text-erro">{erros.foto}</p>}
       <CampoTexto rotulo="Nome completo" autoComplete="off" value={nome} onChange={(e) => setNome(e.target.value)} erro={erros.nome} placeholder="Ex.: Ana Clara Souza" />
-      <CampoTexto rotulo="RA (matrícula)" inputMode="numeric" autoComplete="off" value={matricula} onChange={(e) => setMatricula(e.target.value.replace(/\D/g, ''))} erro={erros.matricula} placeholder="Ex.: 2023104512" />
+      <CampoTexto rotulo="RA (matrícula)" inputMode="numeric" autoComplete="off" value={matricula} onChange={(e) => setMatricula(e.target.value.replace(/\D/g, ''))} erro={erros.matricula} placeholder="Ex.: 2023104512" dica={membro ? undefined : 'Confira com a pessoa: é pelo RA que o site liga a conta dela à equipe.'} />
       {(conflito || erroEnvio) && <Aviso tom="erro">{conflito ? MSG_DUPLICADO : erroEnvio}</Aviso>}
-      <Botao type="submit" carregando={enviando} disabled={!!conflito}>{enviando ? 'Adicionando…' : 'Adicionar ao elenco'}</Botao>
+      {membro
+        ? <Botao type="submit" carregando={enviando} disabled={!!conflito || (nome.trim() === membro.nome && matricula === membro.matricula)}>{enviando ? 'Salvando…' : 'Salvar correção'}</Botao>
+        : <Botao type="submit" carregando={enviando} disabled={!!conflito}>{enviando ? 'Adicionando…' : 'Adicionar ao elenco'}</Botao>}
     </form>
   )
 }
@@ -106,6 +109,7 @@ function Elenco({ equipe, adicionando, onFecharPainel, onAdicionar }) {
   const { avisar } = useAvisos()
   const { dados: membros, erro, carregando, recarregar, setDados } = useDados(() => api.listarMembros(equipe.id), [equipe.id])
   const [enviando, setEnviando] = useState(null)
+  const [corrigindo, setCorrigindo] = useState(null)
 
   async function trocarFoto(membro, arquivo) {
     if (!arquivo) return
@@ -128,15 +132,22 @@ function Elenco({ equipe, adicionando, onFecharPainel, onAdicionar }) {
       {membros && (
         <div className="grid grid-cols-2 gap-3.5 min-[560px]:grid-cols-3 min-[1040px]:grid-cols-4">
           {membros.map((m, i) => (
-            <FigurinhaMembro key={m.id} nome={m.nome} matricula={m.matricula} foto={m.foto} numero={i + 1} lider={m.funcao === 'lider'} enviando={enviando === m.id} onFoto={(a) => trocarFoto(m, a)} />
+            <div key={m.id}>
+              <FigurinhaMembro nome={m.nome} matricula={m.matricula} foto={m.foto} numero={i + 1} lider={m.funcao === 'lider'} enviando={enviando === m.id} onFoto={(a) => trocarFoto(m, a)} />
+              {m.funcao !== 'lider' && <button type="button" aria-label={`Corrigir nome ou RA de ${m.nome}`} onClick={() => setCorrigindo(m)} className="min-h-11 w-full text-[15px] text-destaque">Corrigir dados</button>}
+            </div>
           ))}
           <button type="button" onClick={onAdicionar} className="grid min-h-[180px] place-content-center justify-items-center gap-2 rounded-[18px] border-2 border-dashed border-destaque/50 font-semibold text-destaque">
             <Icone nome="mais" />Adicionar membro
           </button>
         </div>
       )}
+      {membros && <p className="mx-1 mt-4 text-[13px] text-texto-2">Para tirar alguém do elenco, procure o Comitê.</p>}
+      <Painel aberto={!!corrigindo} onFechar={() => setCorrigindo(null)} titulo="Corrigir dados" sub={corrigindo?.nome}>
+        {corrigindo && <FormMembro key={corrigindo.id} equipe={equipe} membro={corrigindo} onSalvo={(novo) => { setDados((l) => l.map((m) => (m.id === novo.id ? novo : m))); setCorrigindo(null); avisar('Dados corrigidos') }} />}
+      </Painel>
       <Painel aberto={adicionando && !!membros} onFechar={onFecharPainel} titulo="Adicionar membro" sub={`${equipe.nome} · ${nomeModalidade(equipe.modalidade)}`}>
-        {membros && <NovoMembro equipe={equipe} numero={membros.length + 1} onCadastrado={(novo) => { setDados((l) => [...l, novo]); onFecharPainel(); avisar(`${novo.nome} entrou no elenco`) }} />}
+        {membros && <FormMembro equipe={equipe} numero={membros.length + 1} onSalvo={(novo) => { setDados((l) => [...l, novo]); onFecharPainel(); avisar(`${novo.nome} entrou no elenco`) }} />}
       </Painel>
     </>
   )

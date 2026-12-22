@@ -9,7 +9,7 @@ from pymongo.errors import DuplicateKeyError
 
 from ..db import get_db, novo_id
 from ..erros import ErroAPI
-from ..regras import MODALIDADES, Perfis, Status, calcular_classificacao, calcular_kpis, estatisticas_da_equipe, validar_data_partida
+from ..regras import MODALIDADES, Perfis, Status, calcular_classificacao, calcular_kpis, estatisticas_da_equipe, limpar_nome, validar_agenda, validar_data_partida
 from ..seguranca import corpo_json, eh_comite, exigir_login, exigir_perfil, usuario_atual
 from ..servicos import listar_destaques, listar_equipes, listar_partidas, partida_publica
 
@@ -26,6 +26,14 @@ def _inteiro(valor, campo: str, minimo: int = 0, maximo: int = 999) -> int:
     if n < minimo or n > maximo:
         raise ErroAPI(f"{campo}: valor fora do permitido.", 400)
     return n
+
+
+def _agenda(d: dict) -> dict:
+    hora, local = d.get("hora") or "", d.get("local") or ""
+    erro = validar_agenda(hora, local)
+    if erro:
+        raise ErroAPI(erro, 400)
+    return {"hora": hora, "local": limpar_nome(local)}
 
 
 @bp.get("/partidas")
@@ -45,6 +53,7 @@ def criar_partida():
     erro_data = validar_data_partida(d.get("data"))
     if erro_data:
         raise ErroAPI(erro_data, 400)
+    agenda = _agenda(d)
     time_a, time_b = d.get("timeA"), d.get("timeB")
     if not time_a or not time_b:
         raise ErroAPI("Preencha equipes e data.", 400)
@@ -54,7 +63,7 @@ def criar_partida():
     if db.equipes.count_documents({"_id": {"$in": [time_a, time_b]}, "modalidade": modalidade}) != 2:
         raise ErroAPI("As duas equipes precisam existir e ser da modalidade escolhida.", 400)
     nova = {
-        "_id": novo_id(), "modalidade": modalidade, "rodada": rodada, "data": d["data"], "timeA": time_a, "timeB": time_b,
+        "_id": novo_id(), "modalidade": modalidade, "rodada": rodada, "data": d["data"], **agenda, "timeA": time_a, "timeB": time_b,
         "placarA": None, "placarB": None, "status": Status.AGENDADA, "cartoes": {"amarelos": 0, "vermelhos": 0},
     }
     db.partidas.insert_one(nova)
@@ -87,6 +96,19 @@ def salvar_resultado(partida_id):
     novos = {"placarA": placar_a, "placarB": placar_b, "status": status, "cartoes": cartoes}
     db.partidas.update_one({"_id": partida_id}, {"$set": novos})
     return jsonify(partida_publica({**p, **novos}))
+
+
+@bp.patch("/partidas/<partida_id>")
+@exigir_perfil(Perfis.COMITE, mensagem=SEM_PERMISSAO)
+def mudar_agenda(partida_id):
+    """Só horário e local: placar, status e cartões têm a rota própria (PUT)."""
+    db = get_db()
+    p = db.partidas.find_one({"_id": partida_id})
+    if not p:
+        raise ErroAPI("Partida não encontrada.", 404)
+    agenda = _agenda(corpo_json())
+    db.partidas.update_one({"_id": partida_id}, {"$set": agenda})
+    return jsonify(partida_publica({**p, **agenda}))
 
 
 @bp.delete("/partidas/<partida_id>")

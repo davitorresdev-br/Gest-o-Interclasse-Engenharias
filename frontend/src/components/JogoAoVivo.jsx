@@ -47,6 +47,7 @@ export default function JogoAoVivo({ partida: p }) {
         </div>
         {time(p.timeB)}
       </div>
+      {p.local && <p className="mt-4 text-center text-[13px] font-medium text-[#b9c4da]">{p.local}</p>}
       <p className="sr-only" aria-live="polite">{p.placarA} a {p.placarB}</p>
       {visto.gols > 0 && <span key={visto.gols} className="brilho" />}
     </article>

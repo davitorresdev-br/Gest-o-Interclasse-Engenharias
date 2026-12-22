@@ -13,6 +13,7 @@ const DESENHOS = {
   cima: <path d="M12 19V5M6 11l6-6 6 6" />,
   baixo: <path d="M12 5v14M6 13l6 6 6-6" />,
   fechar: <path d="M6 6l12 12M18 6L6 18" />,
+  relogio: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></>,
   camera: <><path d="M3 8h4l2-3h6l2 3h4v11H3z" /><circle cx="12" cy="13" r="3.5" /></>,
   comite: <path d="M12 3l8 3v6c0 4.5-3.2 7.600-8 9-4.800-1.400-8-4.500-8-9V6zM8.500 12l2.500 2.500 4.500-5" />,
 }

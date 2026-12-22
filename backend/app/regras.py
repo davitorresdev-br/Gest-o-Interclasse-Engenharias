@@ -36,6 +36,8 @@ TURMA_CURTA = {
 }
 
 RE_MATRICULA = re.compile(r"^\d{6,12}$")
+RE_HORA = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+LOCAL_MAX = 60
 RE_EMAIL = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 
 MSG_DUPLICADO_MODALIDADE = "Este membro já está cadastrado em uma equipe desta modalidade"
@@ -69,6 +71,21 @@ def validar_data_partida(texto: str) -> str | None:
     if d.month == 11:
         return "Não há jogos em novembro (Semana das Engenharias)."
     return None
+
+
+def validar_agenda(hora, local) -> str | None:
+    """Horário e local são opcionais (o Comitê pode definir depois), mas se vierem precisam ser válidos.
+    Devolve a mensagem de erro, ou None."""
+    if hora and not (isinstance(hora, str) and RE_HORA.match(hora)):
+        return "Informe um horário válido (HH:MM)."
+    if local and not (isinstance(local, str) and len(limpar_nome(local)) <= LOCAL_MAX):
+        return f"O local pode ter no máximo {LOCAL_MAX} caracteres."
+    return None
+
+
+def ordem_no_dia(p: dict) -> tuple:
+    """Data, horário (sem horário definido fica por último) e rodada."""
+    return (p["data"], p.get("hora") or "99:99", p["rodada"])
 
 
 # ---------------------------------------------------------------- estatísticas
